@@ -632,25 +632,44 @@ document.querySelectorAll('.ch-save').forEach(btn => {
 window.__loadBackendStemToChannel = loadBackendStemToChannel;
 
 // The demo track is loaded into the mixer when the page opens, ready to play.
-// A finished split replaces it (see landing-mixer.js).
+// A finished split replaces it (see landing-mixer.js). If the first try fails
+// (slow server, audio engine not ready), it retries, and tries again on the
+// first click/touch/key so the demo is never left empty.
 (function () {
+  let demoLoaded = false;
+  let demoBusy = false;
   async function autoLoadDemo() {
-    if (hasRealSong()) return;
+    if (demoLoaded || demoBusy || hasRealSong()) return demoLoaded;
+    demoBusy = true;
     window.__skipResumeWait = true;
     try {
       const chans = ['vocals', 'drums', 'bass', 'guitar', 'other'];
-      const results = await Promise.all(chans.map(c =>
-        loadBackendStemToChannel(c, 'demo', 'Demo Track', '/demo/' + c + '.mp3')));
-      const label = document.getElementById('previewLabel');
-      if (label && results.some(Boolean)) label.textContent = 'Demo Track';
-    } catch (e) {
-      console.error('Demo autoload failed:', e);
+      for (let attempt = 0; attempt < 3 && !demoLoaded; attempt++) {
+        if (hasRealSong()) return false;
+        try {
+          const results = await Promise.all(chans.map(c =>
+            loadBackendStemToChannel(c, 'demo', 'Demo Track', '/demo/' + c + '.mp3')));
+          if (results.every(Boolean)) {
+            demoLoaded = true;
+            const label = document.getElementById('previewLabel');
+            if (label) label.textContent = 'Demo Track';
+          }
+        } catch (e) {
+          console.error('Demo autoload failed:', e);
+        }
+        if (!demoLoaded) await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+      }
     } finally {
       window.__skipResumeWait = false;
+      demoBusy = false;
     }
+    return demoLoaded;
   }
-  if (document.readyState === 'complete') setTimeout(autoLoadDemo, 0);
-  else window.addEventListener('load', () => setTimeout(autoLoadDemo, 0));
+  function start() { setTimeout(autoLoadDemo, 0); }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    window.addEventListener(ev, () => { if (!demoLoaded) autoLoadDemo(); }, { once: true, passive: true }));
 })();
 window.__restoreOriginalStem = restoreOriginalStem;
 window.__saveChannelAsStem = saveChannelAsStem;
