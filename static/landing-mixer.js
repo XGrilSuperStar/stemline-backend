@@ -518,6 +518,8 @@
       if (typeof loadScreenStems === 'function') loadScreenStems();
 
       if (typeof window.__loadBackendStemToChannel === 'function') {
+        // Stop whatever is playing (e.g. the demo) so the new split replaces it cleanly.
+        try { if (typeof stopPreview === 'function') stopPreview(); } catch (e) {}
         const trackLabel = data.track_name || file.name;
         const channelsToLoad = CHANNEL_LIST;
         const results = await Promise.all(

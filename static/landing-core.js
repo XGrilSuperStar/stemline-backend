@@ -631,26 +631,26 @@ document.querySelectorAll('.ch-save').forEach(btn => {
 
 window.__loadBackendStemToChannel = loadBackendStemToChannel;
 
+// The demo track is loaded into the mixer when the page opens, ready to play.
+// A finished split replaces it (see landing-mixer.js).
 (function () {
-  const demoBtn = document.getElementById('demoBtn');
-  if (!demoBtn) return;
-  demoBtn.addEventListener('click', async () => {
-    demoBtn.disabled = true;
-    const prev = demoBtn.textContent;
-    demoBtn.textContent = 'LOADING…';
+  async function autoLoadDemo() {
+    if (hasRealSong()) return;
+    window.__skipResumeWait = true;
     try {
       const chans = ['vocals', 'drums', 'bass', 'guitar', 'other'];
       const results = await Promise.all(chans.map(c =>
         loadBackendStemToChannel(c, 'demo', 'Demo Track', '/demo/' + c + '.mp3')));
-      const ok = results.filter(Boolean).length;
       const label = document.getElementById('previewLabel');
-      if (label && ok > 0) label.textContent = 'Demo Track';
-      demoBtn.textContent = ok === chans.length ? 'LOADED' : ('LOADED ' + ok + '/' + chans.length);
+      if (label && results.some(Boolean)) label.textContent = 'Demo Track';
     } catch (e) {
-      demoBtn.textContent = 'FAILED';
+      console.error('Demo autoload failed:', e);
+    } finally {
+      window.__skipResumeWait = false;
     }
-    setTimeout(() => { demoBtn.textContent = prev; demoBtn.disabled = false; }, 1500);
-  });
+  }
+  if (document.readyState === 'complete') setTimeout(autoLoadDemo, 0);
+  else window.addEventListener('load', () => setTimeout(autoLoadDemo, 0));
 })();
 window.__restoreOriginalStem = restoreOriginalStem;
 window.__saveChannelAsStem = saveChannelAsStem;
@@ -697,7 +697,12 @@ async function ensureEngineReady() {
     initEngine();
     connectAnalysers();
   }
-  if (audioCtx.state === 'suspended') await audioCtx.resume();
+  if (audioCtx.state === 'suspended') {
+    const resumed = audioCtx.resume();
+    // Before the first click the browser won't resume audio, so the promise
+    // would hang. The page-open demo load must not wait on it.
+    if (!window.__skipResumeWait) await resumed;
+  }
 }
 
 async function playPreview() {
