@@ -71,9 +71,11 @@ def run_demucs(audio: bytes) -> dict:
          "--mp3", "--mp3-bitrate", "192", "-o", demucs_out, src],
         check=True,
     )
-    print(f"demucs {time.time() - t:.1f}s")
+    secs = time.time() - t
+    print(f"demucs {secs:.1f}s")
     stem_dir = os.path.join(demucs_out, "htdemucs_6s", "song")
     out = {name: open(os.path.join(stem_dir, f"{name}.mp3"), "rb").read() for name in STEMS}
+    out["_secs"] = round(secs, 1)  # timing only; separate() pops it
     models_vol.commit()  # persist any freshly downloaded weights
     shutil.rmtree(work, ignore_errors=True)
     return out
@@ -86,8 +88,8 @@ def run_demucs(audio: bytes) -> dict:
     volumes={MODEL_DIR: models_vol},
     scaledown_window=300,
 )
-def run_roformer(audio: bytes) -> bytes:
-    """BS-Roformer vocals only. Returns a 192k mp3."""
+def run_roformer(audio: bytes):
+    """BS-Roformer vocals only. Returns (192k mp3 bytes, seconds taken)."""
     import shutil, subprocess, tempfile, time
 
     work = tempfile.mkdtemp(prefix="rof_")
@@ -106,7 +108,8 @@ def run_roformer(audio: bytes) -> bytes:
     )
     sep.load_model(ROFORMER_MODEL)
     files = sep.separate(src)
-    print(f"roformer {time.time() - t:.1f}s -> {files}")
+    secs = time.time() - t
+    print(f"roformer {secs:.1f}s -> {files}")
     voc = None
     for f in files:
         p = f if os.path.isabs(f) else os.path.join(rof_out, f)
@@ -122,7 +125,7 @@ def run_roformer(audio: bytes) -> bytes:
     data = open(out_mp3, "rb").read()
     models_vol.commit()  # persist any freshly downloaded weights
     shutil.rmtree(work, ignore_errors=True)
-    return data
+    return data, round(secs, 1)
 
 
 # Bass-only test engine: BS-RoFormer SW (jarredou), keeping just the bass stem.
@@ -191,26 +194,29 @@ def run_bass_roformer(audio: bytes) -> bytes:
 
 
 @app.function(image=modal.Image.debian_slim(python_version="3.11"), timeout=1200)
-def separate(audio: bytes) -> bytes:
-    """Fan out to both GPUs, then zip the six stems (same output as before)."""
+def separate(audio: bytes) -> dict:
+    """Fan out to both GPUs, then zip the six stems. Returns
+    {"zip": bytes, "timings": {...}} so the backend can log where time went."""
     import io, time, zipfile
 
     t = time.time()
     dem_call = run_demucs.spawn(audio)
     rof_call = run_roformer.spawn(audio)
     stems = dem_call.get()
+    timings = {"demucs_s": stems.pop("_secs", None)}
     try:
-        stems["vocals"] = rof_call.get()
+        stems["vocals"], timings["roformer_s"] = rof_call.get()
     except Exception as e:
         # Roformer failed: keep Demucs' own vocals rather than failing the split.
         print(f"roformer failed, using demucs vocals: {e}")
-    print(f"separate total {time.time() - t:.1f}s")
+    timings["total_s"] = round(time.time() - t, 1)
+    print(f"separate total {timings['total_s']}s")
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
         for name in STEMS:
             z.writestr(f"{name}.mp3", stems[name])
-    return buf.getvalue()
+    return {"zip": buf.getvalue(), "timings": timings}
 
 
 @app.function(
@@ -258,6 +264,13 @@ def web():
             return Response(status_code=202, content=b"running")
         except Exception as e:  # job itself failed
             return Response(status_code=500, content=str(e)[:500].encode())
-        return Response(content=data, media_type="application/zip")
+        if isinstance(data, dict):  # separate(): zip + timings
+            import json
+            return Response(
+                content=data["zip"],
+                media_type="application/zip",
+                headers={"X-Stemline-Timings": json.dumps(data["timings"])},
+            )
+        return Response(content=data, media_type="application/zip")  # bass job / older calls
 
     return api

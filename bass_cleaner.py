@@ -19,6 +19,7 @@ Env vars:
   BASS_CLEANER_TARGET     stop when score >= this (default 80)
   BASS_CLEANER_MAX_TRIES  hard cap, first pass included (default 3)
 """
+import concurrent.futures
 import logging
 import os
 import subprocess
@@ -116,14 +117,25 @@ def run_loop(stem_path: str, target: float = None, max_tries: int = None) -> dic
         if original["rms"] == 0.0 or original["score"] >= target:
             stopped = "target" if original["score"] >= target else "cap"
         else:
-            for round_idx in range(max_tries - 1):
-                tries += 1
+            # Every cleanup starts from the ORIGINAL stem, so the rounds don't
+            # depend on each other: run them side by side, then judge them in
+            # order exactly as the one-after-another loop did.
+            def _make(round_idx):
                 cand_path = f"{stem_path}.clean{round_idx}{ext}"
                 if not _clean(stem_path, cand_path, CLEAN_FILTERS[round_idx]):
+                    return cand_path, None
+                return cand_path, measure(cand_path)
+
+            rounds = list(range(max_tries - 1))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(rounds))) as pool:
+                made = list(pool.map(_make, rounds))
+
+            for round_idx, (cand_path, cand) in zip(rounds, made):
+                tries += 1
+                if cand is None:
                     logger.warning(f"bass cleaner try {tries}: ffmpeg failed, stopping")
                     stopped = "error"
                     break
-                cand = measure(cand_path)
                 kept = cand["rms"] / original["rms"] if original["rms"] else 0.0
                 logger.info(f"bass cleaner try {tries}: score {cand['score']:.0f}, leak {cand['leak_db']:.1f} dB, level kept {kept:.2f}")
                 if kept >= MIN_LEVEL_KEPT and cand["score"] > best["score"]:
