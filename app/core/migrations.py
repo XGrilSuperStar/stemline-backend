@@ -181,3 +181,17 @@ try:
         conn.commit()
 except Exception as e:
     logger.warning(f"Notation usage column migration skipped or already applied: {e}")
+
+# ONE-TIME wipe of the admin's own stems. Runs only while the Railway variable
+# WIPE_ADMIN_STEMS is "yes"; deletes only stems owned by the ADMIN_EMAIL account.
+if os.getenv("WIPE_ADMIN_STEMS", "").strip().lower() == "yes" and os.getenv("ADMIN_EMAIL"):
+    try:
+        with engine.connect() as conn:
+            res = conn.execute(
+                text("DELETE FROM stems WHERE user_id IN (SELECT id FROM users WHERE lower(email) = lower(:e))"),
+                {"e": os.getenv("ADMIN_EMAIL")},
+            )
+            conn.commit()
+            logger.warning(f"WIPE_ADMIN_STEMS: deleted {res.rowcount} stems for the admin account")
+    except Exception as e:
+        logger.warning(f"WIPE_ADMIN_STEMS failed: {e}")
