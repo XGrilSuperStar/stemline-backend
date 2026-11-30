@@ -1345,6 +1345,9 @@ STEM_GATE = os.getenv("STEM_GATE", "on").strip().lower() not in ("0", "off", "fa
 STEM_GATE_STEMS = {s.strip().lower() for s in os.getenv("STEM_GATE_STEMS", "drums").split(",") if s.strip()}
 STEM_GATE_OFFSET_DB = float(os.getenv("STEM_GATE_OFFSET_DB", "28"))
 STEM_GATE_RANGE = float(os.getenv("STEM_GATE_RANGE", "0.35"))
+# Stems listed here (e.g. "drums") skip the whole polish step (gate + EQ +
+# compressor) and keep the GPU output as-is. Empty = polish everything.
+STEM_POLISH_SKIP = {s.strip().lower() for s in os.getenv("STEM_POLISH_SKIP", "").split(",") if s.strip()}
 
 
 def _probe_duration(path: str):
@@ -1738,6 +1741,9 @@ def run_split_job(stem_id: int, request_id: str, upload_dir: str, file_path: str
             lower_f = f.lower()
             for key, filter_chain in STEM_FILTER_CHAINS.items():
                 if key in lower_f:
+                    if key in STEM_POLISH_SKIP:
+                        logger.info(f"[job {request_id}] Polish skipped for {f} (STEM_POLISH_SKIP)")
+                        break
                     src_path = os.path.join(stem_dir, f)
                     tmp_path = src_path + ".eq_tmp" + os.path.splitext(f)[1]
                     gate_filter = None
