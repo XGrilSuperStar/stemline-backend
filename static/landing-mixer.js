@@ -864,9 +864,33 @@
     }
   }
 
+  // Admin-only "Delete all my stems" button (only deletes the logged-in admin's own stems)
+  const deleteAllWrap = document.getElementById('myStemsDeleteAllWrap');
+  const deleteAllBtn = document.getElementById('myStemsDeleteAll');
+  deleteAllBtn.addEventListener('click', async () => {
+    if (!confirm('Delete ALL of your stems? This cannot be undone.')) return;
+    deleteAllBtn.disabled = true;
+    deleteAllBtn.textContent = 'Deleting…';
+    try {
+      const res = await fetch(API_BASE + '/api/v1/admin/my-stems?token=' + encodeURIComponent(getToken()), { method: 'DELETE' });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.detail || 'Failed');
+      deleteAllBtn.textContent = 'Deleted ' + d.deleted;
+      setTimeout(() => { deleteAllBtn.disabled = false; deleteAllBtn.textContent = 'Delete all my stems'; navMyStemsBtn.click(); }, 900);
+    } catch (e) {
+      deleteAllBtn.textContent = 'Failed';
+      setTimeout(() => { deleteAllBtn.disabled = false; deleteAllBtn.textContent = 'Delete all my stems'; }, 1500);
+    }
+  });
+
   navMyStemsBtn.addEventListener('click', async () => {
     myStemsOverlay.style.display = 'block';
     myStemsPanel.style.display = 'block';
+    deleteAllWrap.style.display = 'none';
+    fetch(API_BASE + '/api/v1/me?token=' + encodeURIComponent(getToken()))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.is_admin) deleteAllWrap.style.display = 'block'; })
+      .catch(() => {});
     myStemsList.innerHTML = '<div style="color:var(--chrome-dim);font-size:0.8rem;">Loading…</div>';
     try {
       const res = await fetch(API_BASE + '/api/v1/my-stems?include_unsaved=true&token=' + encodeURIComponent(getToken()));
