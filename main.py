@@ -1808,7 +1808,7 @@ def run_split_job(stem_id: int, request_id: str, upload_dir: str, file_path: str
         # Polish all stems at once (the server has a few CPU cores; doing
         # them one after another was the slowest part of a split).
         _polish_files = list(os.listdir(stem_dir))
-        _polish_workers = max(1, min(len(_polish_files), int(os.getenv("POLISH_WORKERS", "1"))))
+        _polish_workers = max(1, min(len(_polish_files), int(os.getenv("POLISH_WORKERS", "3"))))
         with concurrent.futures.ThreadPoolExecutor(max_workers=_polish_workers) as _pool:
             list(_pool.map(_polish_stem, _polish_files))
 
