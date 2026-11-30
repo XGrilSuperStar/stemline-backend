@@ -23,7 +23,16 @@ logging.basicConfig(level=logging.INFO)
 app = FastAPI()
 
 # Homepage CSS/JS files
-app.mount("/static", StaticFiles(directory=os.path.join(str(BASE_DIR), "static")), name="static")
+class NoCacheStaticFiles(StaticFiles):
+    """Browsers re-check the file each visit (cheap 304 if unchanged), so new deploys show up right away."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/static", NoCacheStaticFiles(directory=os.path.join(str(BASE_DIR), "static")), name="static")
 
 # CORS
 app.add_middleware(
