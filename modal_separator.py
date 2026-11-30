@@ -17,7 +17,14 @@ API (all need header  X-Stemline-Secret):
 import os
 import modal
 
-app = modal.App("stemline-separator")
+# Test deploys (see .github/workflows/modal-deploy-test.yml) set these so a
+# branch can run under its own app name and never touch the live service.
+APP_NAME = os.environ.get("MODAL_APP_NAME", "stemline-separator")
+# When set (e.g. htdemucs_ft), drums come from this Demucs model instead of
+# htdemucs_6s. Empty = live behaviour, unchanged.
+DRUMS_MODEL = os.environ.get("DRUMS_MODEL", "")
+
+app = modal.App(APP_NAME)
 
 MODEL_DIR = "/models"
 models_vol = modal.Volume.from_name("stemline-models", create_if_missing=True)
@@ -26,7 +33,7 @@ image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("ffmpeg", "libsndfile1")
     .pip_install("audio-separator[gpu]", "demucs", "soundfile", "fastapi[standard]")
-    .env({"TORCH_HOME": f"{MODEL_DIR}/torch"})
+    .env({"TORCH_HOME": f"{MODEL_DIR}/torch", **({"DRUMS_MODEL": DRUMS_MODEL} if DRUMS_MODEL else {})})
 )
 
 ROFORMER_MODEL = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
@@ -77,6 +84,33 @@ def run_demucs(audio: bytes) -> dict:
     models_vol.commit()  # persist any freshly downloaded weights
     shutil.rmtree(work, ignore_errors=True)
     return out
+
+
+@app.function(
+    gpu="A10G",
+    image=image,
+    timeout=1200,
+    volumes={MODEL_DIR: models_vol},
+    scaledown_window=300,
+)
+def run_demucs_drums(audio: bytes) -> bytes:
+    """Drums only, from DRUMS_MODEL (e.g. htdemucs_ft). Returns a 192k mp3."""
+    import shutil, subprocess, tempfile, time
+
+    work = tempfile.mkdtemp(prefix="drm_")
+    src = _decode_to_wav(audio, work)
+    t = time.time()
+    out_dir = os.path.join(work, "drums")
+    subprocess.run(
+        ["demucs", "-n", DRUMS_MODEL, "--two-stems", "drums", "-d", "cuda", "--shifts", "1",
+         "--overlap", "0.5", "--mp3", "--mp3-bitrate", "192", "-o", out_dir, src],
+        check=True,
+    )
+    print(f"demucs drums ({DRUMS_MODEL}) {time.time() - t:.1f}s")
+    data = open(os.path.join(out_dir, DRUMS_MODEL, "song", "drums.mp3"), "rb").read()
+    models_vol.commit()
+    shutil.rmtree(work, ignore_errors=True)
+    return data
 
 
 @app.function(
@@ -190,7 +224,10 @@ def run_bass_roformer(audio: bytes) -> bytes:
     return data
 
 
-@app.function(image=modal.Image.debian_slim(python_version="3.11"), timeout=1200)
+@app.function(
+    image=modal.Image.debian_slim(python_version="3.11").env({"DRUMS_MODEL": DRUMS_MODEL}),
+    timeout=1200,
+)
 def separate(audio: bytes) -> bytes:
     """Fan out to both GPUs, then zip the six stems (same output as before)."""
     import io, time, zipfile
@@ -198,12 +235,19 @@ def separate(audio: bytes) -> bytes:
     t = time.time()
     dem_call = run_demucs.spawn(audio)
     rof_call = run_roformer.spawn(audio)
+    drm_call = run_demucs_drums.spawn(audio) if DRUMS_MODEL else None
     stems = dem_call.get()
     try:
         stems["vocals"] = rof_call.get()
     except Exception as e:
         # Roformer failed: keep Demucs' own vocals rather than failing the split.
         print(f"roformer failed, using demucs vocals: {e}")
+    if drm_call is not None:
+        try:
+            stems["drums"] = drm_call.get()
+        except Exception as e:
+            # Keep the six-stem model's drums rather than failing the split.
+            print(f"drums model failed, using htdemucs_6s drums: {e}")
     print(f"separate total {time.time() - t:.1f}s")
 
     buf = io.BytesIO()

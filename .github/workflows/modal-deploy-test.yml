@@ -1,0 +1,27 @@
+name: Deploy Modal separator (TEST, drums model)
+
+# Runs only for pushes to this test branch. Deploys under its own app name
+# so the live "stemline-separator" service is never touched.
+on:
+  push:
+    branches: [feature/drums-ft]
+    paths:
+      - modal_separator.py
+      - .github/workflows/modal-deploy-test.yml
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install modal
+      - run: modal deploy modal_separator.py
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_APP_NAME: stemline-separator-test
+          DRUMS_MODEL: htdemucs_ft
