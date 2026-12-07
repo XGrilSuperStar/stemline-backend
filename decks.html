@@ -184,6 +184,7 @@
     <a href="/about">About</a>
     <a href="/faq">FAQ</a>
     <a href="/contact">Contact</a>
+    <a href="#" id="authBtn" style="color:var(--amber)">Log in</a>
   </nav>
 </header>
 
@@ -250,7 +251,7 @@
     <div class="plan">
       <div class="pn">Free</div><div class="pp">$0</div>
       <div class="pl">5 song splits per month<br>Every split gives you 4 stems<br>Two decks, crossfader, sync<br>Includes ads</div>
-      <a class="pbtn2" href="/">Sign up free</a>
+      <a class="pbtn2 openAuth" href="#">Sign up free</a>
     </div>
     <div class="plan">
       <div class="pn">Premium Monthly</div><div class="pp">$5.99<small>/mo</small></div>
@@ -661,7 +662,7 @@
     var q = ($('#q').value || '').toLowerCase().trim();
     listEl.innerHTML = '';
     var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
-    if (!token) { listEl.innerHTML = '<div class="empty"><a href="/">Log in</a> on the main page, then come back.</div>'; return; }
+    if (!token) { listEl.innerHTML = '<div class="empty"><a href="#" class="openAuth">Log in</a> to see your songs.</div>'; return; }
     if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Split one on the <a href="/">main page</a>.') + '</div>'; return; }
     shown.forEach(function (r) {
       var row = document.createElement('div'); row.className = 'row';
@@ -697,7 +698,7 @@
   fileIn.addEventListener('change', function () { var f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f && !busy) startSplit(f); });
 
   async function startSplit(file) {
-    if (!token) { setStatus('Log in on the main page first, then come back to split a song.'); return; }
+    if (!token) { setStatus('Log in first to split a song.'); openAuth(); return; }
     if (!/\.(mp3|wav)$/i.test(file.name) && !/audio\//.test(file.type || '')) { setStatus('Please choose an MP3 or WAV file.'); return; }
     busy = true; var t0 = Date.now(), timer = null, ok = false;
     try {
@@ -761,7 +762,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (b) {
     b.addEventListener('click', async function () {
       var err = $('#priceErr'); err.textContent = '';
-      if (!token) { err.innerHTML = 'Log in or sign up on the <a href="/" style="color:var(--amber)">main page</a> first, then come back.'; return; }
+      if (!token) { err.innerHTML = 'Log in or sign up first.'; openAuth(); return; }
       try {
         var r = await fetch('/api/v1/payments/create-checkout?token=' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: b.dataset.plan }) });
         var d = await r.json();
@@ -804,6 +805,81 @@
   });
 
   loadLibrary();
+})();
+</script>
+
+<style>
+#authBack{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9999}
+#authBack.on{display:flex}
+#authBox{background:#1d1d21;color:#e8eaee;border:1px solid #3a3d44;border-radius:12px;padding:1.4rem;width:min(92vw,360px);font-family:Inter,sans-serif}
+#authBox h2{margin:0 0 .8rem;font:800 1.5rem 'Big Shoulders Stencil',sans-serif;letter-spacing:.04em}
+#authBox input{width:100%;box-sizing:border-box;margin:.3rem 0;padding:.6rem;border-radius:6px;border:1px solid #555;background:#111;color:#fff;font:inherit}
+#authBox button.go{width:100%;margin-top:.6rem;padding:.65rem;border:0;border-radius:6px;background:#E7A33E;color:#111;font-weight:700;cursor:pointer}
+#authBox .alt{margin-top:.8rem;font-size:.8rem;display:flex;justify-content:space-between;gap:1rem}
+#authBox .alt a{color:#E7A33E;cursor:pointer}
+#authMsg{min-height:1.2em;margin-top:.5rem;font-size:.8rem;color:#ff7a6b}
+#authX{float:right;background:none;border:0;color:#aaa;font-size:1.3rem;cursor:pointer}
+</style>
+<div id="authBack"><form id="authBox" autocomplete="on">
+  <button type="button" id="authX" aria-label="Close">&times;</button>
+  <h2 id="authTitle">LOG IN</h2>
+  <input id="authEmail" type="email" placeholder="Email" autocomplete="email" required>
+  <input id="authUser" type="text" placeholder="Username" autocomplete="username" style="display:none">
+  <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="go" id="authGo" type="submit">Log in</button>
+  <div id="authMsg"></div>
+  <div class="alt"><a id="authSwap">Need an account? Sign up</a><a id="authForgot">Forgot password?</a></div>
+</form></div>
+<script>
+(function () {
+  var KEY = 'soundlounge101_token', mode = 'login';
+  var back = document.getElementById('authBack'), title = document.getElementById('authTitle');
+  var em = document.getElementById('authEmail'), us = document.getElementById('authUser'), pw = document.getElementById('authPass');
+  var go = document.getElementById('authGo'), msg = document.getElementById('authMsg'), swap = document.getElementById('authSwap');
+  var btn = document.getElementById('authBtn');
+  function setMode(m) {
+    mode = m; msg.textContent = '';
+    var s = m === 'signup';
+    title.textContent = s ? 'SIGN UP' : 'LOG IN';
+    go.textContent = s ? 'Create account' : 'Log in';
+    us.style.display = s ? '' : 'none'; us.required = s;
+    pw.autocomplete = s ? 'new-password' : 'current-password';
+    swap.textContent = s ? 'Have an account? Log in' : 'Need an account? Sign up';
+  }
+  window.openAuth = function (m) { setMode(m || 'login'); back.classList.add('on'); em.focus(); };
+  function close() { back.classList.remove('on'); }
+  function hasToken() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+  if (hasToken()) btn.textContent = 'Log out';
+  btn.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    if (hasToken()) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+    else openAuth('login');
+  });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('.openAuth');
+    if (a) { ev.preventDefault(); openAuth(a.classList.contains('pbtn2') ? 'signup' : 'login'); }
+  });
+  document.getElementById('authX').onclick = close;
+  back.addEventListener('click', function (ev) { if (ev.target === back) close(); });
+  swap.onclick = function () { setMode(mode === 'login' ? 'signup' : 'login'); };
+  document.getElementById('authForgot').onclick = async function () {
+    if (!em.value) { msg.textContent = 'Type your email first.'; return; }
+    try {
+      var r = await fetch('/api/v1/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em.value }) });
+      var j = await r.json(); msg.style.color = '#7fe0a0'; msg.textContent = j.message || 'Check your email.';
+    } catch (e) { msg.style.color = '#ff7a6b'; msg.textContent = 'Could not send. Try again.'; }
+  };
+  document.getElementById('authBox').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); msg.style.color = '#ff7a6b'; msg.textContent = ''; go.disabled = true;
+    try {
+      var body = mode === 'signup' ? { email: em.value, username: us.value, password: pw.value } : { email: em.value, password: pw.value };
+      var r = await fetch('/api/v1/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.token) { msg.textContent = j.detail || 'Something went wrong.'; go.disabled = false; return; }
+      try { localStorage.setItem(KEY, j.token); } catch (e) {}
+      location.reload();
+    } catch (e) { msg.textContent = 'Network error. Try again.'; go.disabled = false; }
+  });
 })();
 </script>
 </body>
