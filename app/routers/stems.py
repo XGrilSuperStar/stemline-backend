@@ -208,6 +208,9 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
         stem_row = db.query(Stem).filter(Stem.id == stem_id, Stem.user_id == user_id).first()
         if not stem_row:
             raise HTTPException(status_code=404, detail="Saved stem not found.")
+        # Release the DB connection now: the slow R2 download and tempo
+        # stretch below don't need it, and holding it exhausts the pool.
+        db.close()
         if stem_row.instrument:
             # Single-channel save -- zip_path already points at a lone
             # audio file, not a zip. Only serve it if it actually matches
