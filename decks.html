@@ -108,7 +108,7 @@
   .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .screen { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: inset 0 0 30px rgba(255,45,61,0.12), 0 0 0 3px #e2e4e8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
-  #wave { height: 170px; touch-action: none; }
+  #wave { height: 310px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.08em; }
   .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #fff; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
@@ -253,7 +253,7 @@
     <section class="center">
       <div class="screen">
         <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
-        <canvas id="wave" width="1200" height="340"></canvas>
+        <canvas id="wave" width="1200" height="620"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
       </div>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a song here to split it">
@@ -594,7 +594,7 @@
   Deck.prototype.load = async function (row) {
     var d = this;
     ensureCtx();
-    d.pause(); d.pos = 0; d.cue = 0; d.bufs = {}; d.peaks = null; d.duration = 0;
+    d.pause(); d.pos = 0; d.cue = 0; d.bufs = {}; d.peaks = null; d.speaks = null; d.duration = 0;
     d.chanRow = { vocals: row.id, drums: row.id, bass: row.id, other: row.id };
     $('[data-song]', d.el).textContent = 'Loading…';
     setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
@@ -611,7 +611,7 @@
       if (!any) throw new Error('That song has no stems to load.');
       d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (s) { return d.bufs[s].duration; }));
       d.name = row.track_name;
-      d.peaks = buildPeaks(d);
+      d.peaks = buildPeaks(d); d.speaks = buildStemPeaks(d);
       d.phi = detectPhase(d);
       $('[data-song]', d.el).textContent = d.name;
       setStatus(d.name + ' is on deck ' + d.side + '.');
@@ -633,7 +633,7 @@
       var was = d.playing; if (was) d.pause();
       d.bufs[ch] = buf; d.chanRow[ch === 'guitar' ? 'other' : ch] = null;
       d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (k) { return d.bufs[k].duration; }));
-      d.peaks = buildPeaks(d);
+      d.peaks = buildPeaks(d); d.speaks = buildStemPeaks(d);
       d.phi = detectPhase(d);
       if (!d.name) { d.name = row.track_name; $('[data-song]', d.el).textContent = d.name; }
       STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = (d.bufs[s] || (s === 'other' && d.bufs.guitar)) ? 1 : 0.4; });
@@ -669,6 +669,27 @@
     if (delta > P / 2) delta -= P; if (delta < -P / 2) delta += P;
     return delta;
   };
+
+  function buildStemPeaks(d) {
+    var out = {}, N = Math.ceil(d.duration * 50);
+    ['vocals', 'drums', 'bass', 'other'].forEach(function (s) {
+      var srcs = s === 'other' ? ['other', 'guitar'] : [s], arr = new Float32Array(N), any = false;
+      srcs.forEach(function (k) {
+        var b = d.bufs[k]; if (!b) return; any = true;
+        var ch = b.getChannelData(0), per = b.sampleRate / 50;
+        for (var i = 0; i < N; i++) {
+          var a = Math.floor(i * per), z = Math.min(ch.length, Math.floor((i + 1) * per)), m = 0;
+          for (var q = a; q < z; q += 8) { var v = Math.abs(ch[q]); if (v > m) m = v; }
+          arr[i] += m;
+        }
+      });
+      if (!any) { out[s] = null; return; }
+      var mx = 0.0001; for (var j = 0; j < N; j++) if (arr[j] > mx) mx = arr[j];
+      for (var u = 0; u < N; u++) arr[u] /= mx;
+      out[s] = arr;
+    });
+    return out;
+  }
 
   function buildPeaks(d) {
     var N = Math.ceil(d.duration * 50);     // 50 peaks per second
@@ -760,37 +781,48 @@
   /* ---------- centre screen ---------- */
   var wave = $('#wave'), over = $('#over');
   var WINDOW = 8;    // seconds shown either side-to-side on the zoomed wave
+  var LANES = [['vocals', '#ff5540', 'VOC'], ['drums', '#ffa022', 'DRM'], ['bass', '#2fe08a', 'BAS'], ['other', '#3ab6ff', 'INST']];
   function drawWaves() {
     var g = wave.getContext('2d'), W = wave.width, H = wave.height;
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    [[A, 0, '#ff2d3d'], [B, 1, '#ffb347']].forEach(function (x) {
-      var d = x[0], i = x[1], col = x[2], top = i * (H / 2), h = H / 2, mid = top + h / 2;
-      g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
-      if (!d.peaks) { g.fillStyle = '#444'; g.font = '700 22px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side + ' EMPTY', 16, mid + 8); return; }
+    [[A, 0], [B, 1]].forEach(function (x) {
+      var d = x[0], i = x[1], top = i * (H / 2), h = H / 2, lh = h / 4;
+      if (!d.speaks) {
+        g.fillStyle = '#444'; g.font = '700 22px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side + ' EMPTY', 16, top + h / 2 + 8);
+        return;
+      }
       var pos = d.position(), cur = d.curRate();
-      var t0 = pos - WINDOW / 2 * cur;     // faster tempo shows more song per screen so beats stay aligned
-      var span = WINDOW * cur;
-      // beat lines (every beat of the 120 BPM grid; thick on each bar)
-      var beat = 60 / BASE_BPM;
-      for (var b = Math.ceil(t0 / beat) * beat; b < t0 + span; b += beat) {
-        var bx = (b - t0) / span * W, bar = Math.round(b / beat) % 4 === 0;
-        g.strokeStyle = bar ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)';
-        g.beginPath(); g.moveTo(bx, top + 4); g.lineTo(bx, top + h - 4); g.stroke();
+      var t0 = pos - WINDOW / 2 * cur, span = WINDOW * cur, beat = 60 / BASE_BPM, ph = d.phi || 0;
+      var anySolo = STEMS.some(function (k) { return d.solo[k]; });
+      LANES.forEach(function (l, li) {
+        var s = l[0], ltop = top + li * lh, lmid = ltop + lh / 2, arr = d.speaks[s];
+        g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, ltop + lh); g.lineTo(W, ltop + lh); g.stroke();
+        if (arr) {
+          var off = d.muted[s] || (anySolo && !d.solo[s]);
+          g.fillStyle = l[1]; g.globalAlpha = off ? 0.22 : 0.92;
+          for (var px = 0; px < W; px += 2) {
+            var t = t0 + px / W * span, k = Math.floor(t * 50);
+            if (k < 0 || k >= arr.length) continue;
+            var amp = arr[k] * (lh / 2 - 3);
+            g.fillRect(px, lmid - amp, 2, amp * 2 || 1);
+          }
+          g.globalAlpha = 1;
+        }
+        g.fillStyle = l[1]; g.globalAlpha = 0.85; g.font = '700 11px JetBrains Mono, monospace'; g.fillText(l[2], 6, ltop + 13); g.globalAlpha = 1;
+      });
+      // beat lines on the detected beat grid (thick on each bar)
+      for (var n = Math.ceil((t0 - ph) / beat), bt = ph + n * beat; bt < t0 + span; n++, bt = ph + n * beat) {
+        var bx = (bt - t0) / span * W, bar = ((n % 4) + 4) % 4 === 0;
+        g.strokeStyle = bar ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)';
+        g.beginPath(); g.moveTo(bx, top + 2); g.lineTo(bx, top + h - 2); g.stroke();
       }
-      g.fillStyle = col; g.globalAlpha = 0.9;
-      for (var px = 0; px < W; px += 2) {
-        var t = t0 + px / W * span, k = Math.floor(t * 50);
-        if (k < 0 || k >= d.peaks.length) continue;
-        var a = d.peaks[k] * (h / 2 - 6);
-        g.fillRect(px, mid - a, 2, a * 2 || 1);
-      }
-      g.globalAlpha = 1;
+      g.fillStyle = '#fff'; g.font = '800 13px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side, W - 78, top + 15);
     });
     // shared playhead
     g.strokeStyle = '#fff'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
   }
   function drawOverview() {
