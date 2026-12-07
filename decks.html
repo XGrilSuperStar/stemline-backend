@@ -184,6 +184,7 @@
     <a href="/about">About</a>
     <a href="/faq">FAQ</a>
     <a href="/contact">Contact</a>
+    <span id="authTier" style="font:600 0.75rem 'JetBrains Mono',monospace;color:var(--chrome-dim);display:none"></span>
     <a href="#" id="authBtn" style="color:var(--amber)">Log in</a>
   </nav>
 </header>
@@ -726,7 +727,7 @@
     var q = ($('#q').value || '').toLowerCase().trim();
     listEl.innerHTML = '';
     var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
-    if (!token) { listEl.innerHTML = '<div class="empty"><a href="#" class="openAuth">Log in</a> to see your songs.</div>'; return; }
+    if (!token) { listEl.innerHTML = '<div class="empty">Your songs appear here once you are logged in.</div>'; return; }
     if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Split one on the <a href="/">main page</a>.') + '</div>'; return; }
     shown.forEach(function (r) {
       var row = document.createElement('div'); row.className = 'row';
@@ -781,7 +782,7 @@
       for (;;) {
         await new Promise(function (r) { setTimeout(r, 3000); });
         var pr = await fetch('/api/v1/split/status/' + kick.stem_id + '?token=' + encodeURIComponent(token));
-        if (!pr.ok) { if (pr.status === 401) throw new Error('Your session expired. Log in again on the main page.'); continue; }
+        if (!pr.ok) { if (pr.status === 401) throw new Error('Your session expired. Log in again with the button at the top.'); continue; }
         data = await pr.json();
         if (data.status === 'done') break;
         if (data.status === 'error') throw new Error(data.error || 'The split failed.');
@@ -915,7 +916,19 @@
   window.openAuth = function (m) { setMode(m || 'login'); back.classList.add('on'); em.focus(); };
   function close() { back.classList.remove('on'); }
   function hasToken() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
-  if (hasToken()) btn.textContent = 'Log out';
+  if (hasToken()) {
+    btn.textContent = 'Log out';
+    try {
+      fetch('/api/v1/me?token=' + encodeURIComponent(localStorage.getItem(KEY))).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) { try { localStorage.removeItem(KEY); } catch (e) {} btn.textContent = 'Log in'; return; }
+        var t = document.getElementById('authTier');
+        t.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS';
+        t.style.display = '';
+        var n = document.getElementById('dropNote');
+        if (n) n.textContent = d.is_premium ? 'Premium: unlimited splits. Splitting takes a few minutes.' : 'Free plan: ' + d.splits_used_this_period + ' of ' + d.splits_limit + ' splits used this month. Splitting takes a few minutes.';
+      }).catch(function () {});
+    } catch (e) {}
+  }
   btn.addEventListener('click', function (ev) {
     ev.preventDefault();
     if (hasToken()) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
