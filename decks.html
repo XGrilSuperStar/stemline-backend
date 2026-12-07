@@ -32,6 +32,20 @@
   .site-footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--chrome-dim); font-size: 0.85rem; border-top: 1px solid rgba(216,220,226,0.14); margin-top: 2rem; }
   .site-footer a { color: inherit; text-decoration: underline; }
   .fit { width: 100%; overflow: hidden; }
+  .pricing { max-width: 900px; margin: 2.5rem auto 0; padding: 0 1rem; font-family: 'JetBrains Mono', monospace; }
+  .pricing h2 { margin: 0; text-align: center; font: 800 1.2rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.06em; }
+  .pricing .sub { text-align: center; color: var(--chrome-dim); font-size: 0.8rem; margin: 0.4rem 0 1.2rem; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+  .plan { border: 1px solid rgba(216,220,226,0.16); background: #17171a; padding: 1.1rem; }
+  .plan.best { border-color: var(--red); box-shadow: 0 0 16px rgba(255,45,61,0.25); }
+  .plan .pn { text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.8rem; }
+  .plan .pn em { font-style: normal; font-size: 0.7rem; color: #3CFDE0; }
+  .plan .pp { font-size: 1.4rem; font-weight: 700; margin: 0.4rem 0; }
+  .plan .pp small { font-size: 0.8rem; font-weight: 400; }
+  .plan .pl { color: var(--chrome-dim); font-size: 0.78rem; line-height: 1.6; }
+  .plan button, .plan a.pbtn2 { display: block; margin-top: 0.9rem; width: 100%; padding: 0.6rem; text-align: center; border: 1px solid var(--chrome-dim); background: none; color: inherit; cursor: pointer; font: inherit; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; text-decoration: none; }
+  .plan button:hover, .plan a.pbtn2:hover { background: rgba(255,45,61,0.15); border-color: var(--red); }
+  #priceErr { color: #ff6b6b; font-size: 0.8rem; text-align: center; margin-top: 0.8rem; min-height: 1em; }
   main { max-width: 1400px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
   .hint { color: var(--chrome-dim); font-size: 0.85rem; margin: 0 0 0.9rem; }
 
@@ -127,6 +141,7 @@
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
     <a href="/guides">Guides</a>
+    <a href="#pricing">Pricing</a>
     <a href="/about">About</a>
     <a href="/faq">FAQ</a>
     <a href="/contact">Contact</a>
@@ -188,6 +203,29 @@
   </div></div>
   <div id="status"></div>
 </main>
+
+<section class="pricing" id="pricing">
+  <h2>PRICING</h2>
+  <div class="sub">Start free. Upgrade when you want unlimited splits and no ads.</div>
+  <div class="plans">
+    <div class="plan">
+      <div class="pn">Free</div><div class="pp">$0</div>
+      <div class="pl">5 song splits per month<br>Every split gives you 4 stems<br>Two decks, crossfader, sync<br>Includes ads</div>
+      <a class="pbtn2" href="/">Sign up free</a>
+    </div>
+    <div class="plan">
+      <div class="pn">Premium Monthly</div><div class="pp">$5.99<small>/mo</small></div>
+      <div class="pl">Unlimited splits<br>Every split gives you 4 stems<br>Download all stems as one MP3<br>Sheet music &amp; tab<br>No ads</div>
+      <button type="button" data-plan="monthly">Go Premium</button>
+    </div>
+    <div class="plan best">
+      <div class="pn">Premium Annual <em>save 44%</em></div><div class="pp">$39.99<small>/yr</small></div>
+      <div class="pl">Unlimited splits<br>Every split gives you 4 stems<br>Download all stems as one MP3<br>Sheet music &amp; tab<br>No ads</div>
+      <button type="button" data-plan="annual">Go Premium</button>
+    </div>
+  </div>
+  <div id="priceErr"></div>
+</section>
 
 <footer class="site-footer">
   <div style="display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;">
@@ -643,6 +681,20 @@
       busy = false; setDrop(IDLE_MSG, false);
     }
   }
+
+  /* ---------- pricing buttons ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (b) {
+    b.addEventListener('click', async function () {
+      var err = $('#priceErr'); err.textContent = '';
+      if (!token) { err.innerHTML = 'Log in or sign up on the <a href="/" style="color:var(--amber)">main page</a> first, then come back.'; return; }
+      try {
+        var r = await fetch('/api/v1/payments/create-checkout?token=' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: b.dataset.plan }) });
+        var d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Checkout failed.');
+        window.location.href = d.checkout_url;
+      } catch (e) { err.textContent = e.message || 'Something went wrong.'; }
+    });
+  });
 
   /* ---------- keep the controller one wide rectangle on any screen ---------- */
   var fitEl = $('#fit'), boardEl = $('#board');
