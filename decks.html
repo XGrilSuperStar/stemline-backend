@@ -64,7 +64,7 @@
   .deck { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .deck-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .deck-name { font: 800 1.9rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }
-  .deck-name span { color: var(--cyan); }
+  .deck-name span { background: var(--red); color: #fff; padding: 0 0.4rem; border-radius: 6px; box-shadow: 0 0 10px rgba(255,45,61,0.5); }
   .deck-song { flex: 1; min-width: 0; font: 500 0.72rem 'JetBrains Mono', monospace; color: #666b74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 
   .wheel-wrap { position: relative; align-self: center; width: 260px; aspect-ratio: 1; }
@@ -710,6 +710,24 @@
       else setDrop(IDLE_MSG, false);
     }
   }
+
+  /* ---------- matte-plastic skin: grain drawn on a canvas, laid under the body gradient ---------- */
+  (function () {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 256;
+      var g = c.getContext('2d'), im = g.createImageData(256, 256), d = im.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var n = Math.random();
+        var dark = n < 0.5;
+        d[i] = d[i + 1] = d[i + 2] = dark ? 40 : 255;
+        d[i + 3] = Math.floor(Math.random() * (dark ? 20 : 26));
+      }
+      g.putImageData(im, 0, 0);
+      var bd = document.getElementById('board');
+      bd.style.backgroundImage = 'url(' + c.toDataURL('image/png') + '), ' + getComputedStyle(bd).backgroundImage;
+      bd.style.backgroundSize = '128px 128px, auto';
+    } catch (e) {}
+  })();
 
   /* ---------- pricing buttons ---------- */
   Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (b) {
