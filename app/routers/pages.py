@@ -71,7 +71,7 @@ def mixer_home():
 
 @router.get("/reset-password")
 def reset_password_page():
-    return serve_landing_page()
+    return FileResponse("decks.html", media_type="text/html")
 
 DEMO_STEMS = {"vocals", "drums", "bass", "other"}
 
