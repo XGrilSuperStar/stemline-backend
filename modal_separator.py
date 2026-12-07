@@ -2,9 +2,8 @@
 Stemline GPU separation service on Modal.
 
 Vocals come from BS-Roformer (much cleaner than Demucs' vocal stem).
-Drums / bass / guitar / piano / other come from Demucs htdemucs_6s.
-Returns a zip of six mp3s named vocals, drums, bass, guitar, piano, other
-(the server folds piano into other, so users only ever see five stems).
+Drums / bass / other (instruments) come from Demucs htdemucs (plain 4-stem).
+Returns a zip of four mp3s named vocals, drums, bass, other.
 
 Deploy:   modal deploy modal_separator.py
 Secret:   modal secret create stemline-auth STEMLINE_SECRET=<long random string>
@@ -30,7 +29,7 @@ image = (
 )
 
 ROFORMER_MODEL = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
-STEMS = ["vocals", "drums", "bass", "guitar", "piano", "other"]
+STEMS = ["vocals", "drums", "bass", "other"]
 
 
 def _decode_to_wav(audio: bytes, work: str) -> str:
@@ -59,7 +58,7 @@ def _decode_to_wav(audio: bytes, work: str) -> str:
     scaledown_window=300,
 )
 def run_demucs(audio: bytes) -> dict:
-    """Demucs htdemucs_6s. Returns {"vocals": mp3 bytes, ..., "other": mp3 bytes}."""
+    """Demucs htdemucs (4 stems). Returns {"vocals": mp3 bytes, ..., "other": mp3 bytes}."""
     import shutil, subprocess, tempfile, time
 
     work = tempfile.mkdtemp(prefix="dem_")
@@ -67,13 +66,13 @@ def run_demucs(audio: bytes) -> dict:
     t = time.time()
     demucs_out = os.path.join(work, "demucs")
     subprocess.run(
-        ["demucs", "-n", "htdemucs_6s", "-d", "cuda", "--shifts", "1", "--overlap", "0.5",
+        ["demucs", "-n", "htdemucs", "-d", "cuda", "--shifts", "1", "--overlap", "0.5",
          "--mp3", "--mp3-bitrate", "192", "-o", demucs_out, src],
         check=True,
     )
     secs = time.time() - t
     print(f"demucs {secs:.1f}s")
-    stem_dir = os.path.join(demucs_out, "htdemucs_6s", "song")
+    stem_dir = os.path.join(demucs_out, "htdemucs", "song")
     out = {name: open(os.path.join(stem_dir, f"{name}.mp3"), "rb").read() for name in STEMS}
     out["_secs"] = round(secs, 1)  # timing only; separate() pops it
     models_vol.commit()  # persist any freshly downloaded weights
@@ -195,7 +194,7 @@ def run_bass_roformer(audio: bytes) -> bytes:
 
 @app.function(image=modal.Image.debian_slim(python_version="3.11"), timeout=1200)
 def separate(audio: bytes) -> dict:
-    """Fan out to both GPUs, then zip the six stems. Returns
+    """Fan out to both GPUs, then zip the four stems. Returns
     {"zip": bytes, "timings": {...}} so the backend can log where time went."""
     import io, time, zipfile
 

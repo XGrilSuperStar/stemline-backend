@@ -1,6 +1,6 @@
 /* ===== STEMLINE SAMPLER: one pad per stem + sample library ===== */
 (function () {
-  const COLORS = { vocals:'#ff5540', drums:'#ffa022', bass:'#2fe08a', guitar:'#9b6dff', other:'#3ab6ff' };
+  const COLORS = { vocals:'#ff5540', drums:'#ffa022', bass:'#2fe08a', other:'#3ab6ff' };
   const PAD_KEY = 'stemline_pad_assign';
   const PAD_PAD = 2; // seconds of extra audio kept each side for retrimming
   let lib = [];
@@ -394,7 +394,7 @@
       root.appendChild(e); return;
     }
     const a = getAssign();
-    const TYPE_ORDER = ['vocals', 'drums', 'bass', 'guitar', 'other'];
+    const TYPE_ORDER = ['vocals', 'drums', 'bass', 'other'];
     const sortedLib = lib.slice().sort((x, y) => {
       const ix = TYPE_ORDER.indexOf(x.stem), iy = TYPE_ORDER.indexOf(y.stem);
       return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);

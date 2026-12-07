@@ -427,7 +427,6 @@
           <option value="vocals">Vocals</option>
           <option value="drums">Drums</option>
           <option value="bass">Bass</option>
-          <option value="guitar">Guitar</option>
           <option value="other">Other</option>
         </select>
         <button id="load">Load stem</button>
@@ -598,7 +597,7 @@
 <script>
 (function () {
   'use strict';
-  var COLORS = { vocals:'#ff5540', drums:'#ffa022', bass:'#2fe08a', guitar:'#9b6dff', other:'#3ab6ff' };
+  var COLORS = { vocals:'#ff5540', drums:'#ffa022', bass:'#2fe08a', other:'#3ab6ff' };
   var KEYS = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
   var PAD_PAD = 2;                 // seconds of extra audio kept each side for retrimming (same as the mixer)
   var GRID_KEY = 'stemline_pad_grid';
@@ -1100,7 +1099,7 @@
   function renderLib() {
     var root = $('lib'); root.innerHTML = '';
     if (!lib.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No samples yet. Load a stem, grab a piece, and save it to a pad.'; root.appendChild(e); return; }
-    var order = ['vocals', 'drums', 'bass', 'guitar', 'other'];
+    var order = ['vocals', 'drums', 'bass', 'other'];
     lib.slice().sort(function (a, b) { var x = order.indexOf(a.stem), y = order.indexOf(b.stem); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (item) {
       var row = document.createElement('div'); row.className = 'lib-item'; row.style.setProperty('--pc', COLORS[item.stem] || '#888');
       var dot = document.createElement('span'); dot.className = 'lib-dot';
