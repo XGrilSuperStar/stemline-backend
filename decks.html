@@ -951,16 +951,21 @@
   var btn = document.getElementById('authBtn');
   function setMode(m) {
     mode = m; msg.textContent = '';
-    var s = m === 'signup';
-    title.textContent = s ? 'SIGN UP' : 'LOG IN';
-    go.textContent = s ? 'Create account' : 'Log in';
+    var s = m === 'signup', rs = m === 'reset';
+    em.style.display = rs ? 'none' : ''; em.required = !rs;
+    pw.placeholder = rs ? 'New password' : 'Password';
+    document.getElementById('authForgot').style.display = rs ? 'none' : '';
+    swap.style.display = rs ? 'none' : '';
+    title.textContent = rs ? 'NEW PASSWORD' : (s ? 'SIGN UP' : 'LOG IN');
+    go.textContent = rs ? 'Set new password' : (s ? 'Create account' : 'Log in');
     us.style.display = s ? '' : 'none'; us.required = s;
     document.getElementById('authTermsWrap').style.display = s ? 'flex' : 'none';
-    pw.autocomplete = s ? 'new-password' : 'current-password';
+    pw.autocomplete = (s || rs) ? 'new-password' : 'current-password';
     swap.textContent = s ? 'Have an account? Log in' : 'Need an account? Sign up';
   }
   window.openAuth = function (m) { setMode(m || 'login'); back.classList.add('on'); em.focus(); };
   function close() { back.classList.remove('on'); }
+  if (location.pathname === '/reset-password' && new URLSearchParams(location.search).get('token')) { setTimeout(function () { openAuth('reset'); }, 0); }
   function hasToken() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
   if (hasToken()) {
     btn.textContent = 'Log out';
@@ -998,6 +1003,19 @@
   document.getElementById('authBox').addEventListener('submit', async function (ev) {
     ev.preventDefault(); msg.style.color = '#ff7a6b'; msg.textContent = '';
     if (mode === 'signup' && !document.getElementById('authTerms').checked) { msg.textContent = 'Please agree to the Terms to sign up.'; return; }
+    if (mode === 'reset') {
+      go.disabled = true;
+      try {
+        var rt = new URLSearchParams(location.search).get('token') || '';
+        var rr = await fetch('/api/v1/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: rt, new_password: pw.value }) });
+        var rj = await rr.json().catch(function () { return {}; });
+        go.disabled = false;
+        if (!rr.ok) { msg.textContent = rj.detail || 'Something went wrong.'; return; }
+        try { history.replaceState(null, '', '/'); } catch (e) {}
+        pw.value = ''; setMode('login'); msg.style.color = '#7fe0a0'; msg.textContent = 'Password changed. Log in with it now.';
+      } catch (e) { go.disabled = false; msg.textContent = 'Network error. Try again.'; }
+      return;
+    }
     go.disabled = true;
     try {
       var body = mode === 'signup' ? { email: em.value, username: us.value, password: pw.value } : { email: em.value, password: pw.value };
