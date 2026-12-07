@@ -63,6 +63,10 @@ def serve_landing_page():
 
 @router.get("/")
 def root():
+    return FileResponse("decks.html", media_type="text/html")
+
+@router.get("/mixer")
+def mixer_home():
     return serve_landing_page()
 
 @router.get("/reset-password")
