@@ -39,6 +39,21 @@
   let authMode = 'login';
   let pendingFile = null;
 
+  async function updateSplitsLeft() {
+    const el = document.getElementById('splitsLeft');
+    const tok = localStorage.getItem('soundlounge101_token');
+    if (!el || !tok) return;
+    try {
+      const r = await fetch(API_BASE + '/api/v1/me?token=' + encodeURIComponent(tok));
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.is_premium) { el.textContent = 'Premium: unlimited splits.'; return; }
+      const lim = d.splits_limit || 5, left = Math.max(0, lim - (d.splits_used_this_period || 0));
+      el.innerHTML = '<strong>' + left + ' of ' + lim + ' free splits left this month.</strong> <a href="#pricing" style="color:inherit;text-decoration:underline;">Go unlimited</a>';
+    } catch (e) {}
+  }
+  setTimeout(updateSplitsLeft, 0);
+
   function getToken() {
     return localStorage.getItem('soundlounge101_token');
   }
@@ -49,6 +64,7 @@
   function setSession(token, email) {
     localStorage.setItem('soundlounge101_token', token);
     localStorage.setItem('soundlounge101_email', email);
+    setTimeout(updateSplitsLeft, 0);
   }
   function clearSession() {
     localStorage.removeItem('soundlounge101_token');
@@ -423,6 +439,7 @@
   }
 
   let splitTimerId = null;
+  let splitStage = 1;
   function startSplitLoader() {
     const startedAt = Date.now();
     uploadStatus.style.display = 'block';
@@ -431,7 +448,7 @@
       const secs = Math.floor((Date.now() - startedAt) / 1000);
       uploadStatus.innerHTML =
         '<div class="split-loader"><div class="ring"></div><div class="split-text">' +
-        'Splitting your track — this can take a few minutes… <span class="elapsed">' + secs + 's</span>' +
+        (splitStage === 1 ? 'Step 1 of 3: Uploading your song…' : 'Step 2 of 3: Separating the stems. This can take a few minutes…') + ' <span class="elapsed">' + secs + 's</span>' +
         '</div></div>' +
         '<div class="split-segs">' + '<div class="seg"></div>'.repeat(6) + '</div>';
     };
@@ -482,7 +499,8 @@
     const clientDur = await probeDuration(file);
     const fileInfo = file.name + ' — ' + (file.size / 1048576).toFixed(1) + ' MB' + (clientDur ? ' — ' + fmtDuration(clientDur) : '');
     dropZoneLabel.textContent = 'Uploading ' + file.name + '…';
-    showStatus('Uploading ' + fileInfo + '…', false);
+    showStatus('Step 1 of 3: Uploading ' + fileInfo + '…', false);
+    splitStage = 1;
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -509,11 +527,13 @@
         throw new Error(kickoff.detail || 'Upload failed.');
       }
 
+      splitStage = 2;
       const data = await pollSplitStatus(kickoff.stem_id);
       stopSplitLoader();
       dropZoneLabel.innerHTML = 'Drop an MP3 or WAV here, or <strong>click to browse</strong>';
       const dlUrl = API_BASE + '/api/v1/my-stems/' + data.stem_id + '/download?token=' + encodeURIComponent(getToken());
-      uploadStatus.innerHTML = 'Loading stems into the mixer…';
+      uploadStatus.innerHTML = 'Step 3 of 3: Loading stems into the mixer…';
+      updateSplitsLeft();
       if (typeof window.__reloadLibraries === 'function') window.__reloadLibraries();
       if (typeof loadScreenStems === 'function') loadScreenStems();
 
