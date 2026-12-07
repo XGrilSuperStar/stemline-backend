@@ -202,6 +202,14 @@
   .fhead .ct { color: var(--chrome-dim); font-weight: 500; margin-left: auto; }
   .fbody.closed { display: none; }
   .strip .mute.save { border-color: #1e7f72; color: #0a6b5e; }
+  .list { max-height: 330px !important; }
+  .mixrow { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; align-items: stretch; }
+  .mixrow .master { display: flex; flex-direction: column; justify-content: center; }
+  .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
+  .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
+  .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
+  .row { gap: 5px; padding: 0.4rem 8px; }
+  .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -254,14 +262,16 @@
         <div id="dropNote">Free plan: 5 splits a month. Splitting takes a few minutes.</div>
       </div>
       <div class="lib">
-        <div class="lib-top"><b>Library</b><input id="q" type="search" placeholder="Search your songs"></div>
+        <div class="lib-top"><b>Library <span id="libCount">(0)</span></b><input id="q" type="search" placeholder="Search your stems"></div>
         <div class="list" id="list"></div>
       </div>
-      <div class="xfade">
-        <div class="lbls"><span>A</span><span>CROSSFADER</span><span>B</span></div>
-        <input type="range" id="xf" min="0" max="100" value="50">
+      <div class="mixrow">
+        <div class="xfade">
+          <div class="lbls"><span>A</span><span>CROSSFADER</span><span>B</span></div>
+          <input type="range" id="xf" min="0" max="100" value="50">
+        </div>
+        <div class="master"><label>MASTER</label><input type="range" id="master" min="0" max="100" value="85"></div>
       </div>
-      <div class="master"><label>MASTER</label><input type="range" id="master" min="0" max="100" value="85"></div>
     </section>
 
     <!-- DECK B -->
@@ -825,48 +835,76 @@
   var FOLDERS = [['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
   var folderOpen = {};
   function folderOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
-  function mk(txt, cls, fn, title) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (title) b.title = title; b.onclick = fn; return b; }
-  function addRow(body, r, isSong) {
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function ib(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title; b.className = 'ib' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; }
+  var prevSrc = null, prevBtn = null;
+  async function preview(r, btn) {
+    ensureCtx();
+    if (prevSrc) { var same = prevBtn === btn; try { prevSrc.stop(); } catch (e) {} prevSrc = null; if (prevBtn) prevBtn.innerHTML = '&#9654;'; prevBtn = null; if (same) return; }
+    btn.innerHTML = '&hellip;';
+    try {
+      var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download/' + r.instrument + '?token=' + encodeURIComponent(token));
+      if (!res.ok) throw new Error('x');
+      var buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = 0.8; s.connect(g); g.connect(ctx.destination);
+      s.onended = function () { if (prevSrc === s) { prevSrc = null; prevBtn = null; btn.innerHTML = '&#9654;'; } };
+      s.start(); prevSrc = s; prevBtn = btn; btn.innerHTML = '&#9632;';
+    } catch (e) { btn.innerHTML = '&#9654;'; setStatus('Could not preview that stem.'); }
+  }
+  function addRow(body, r, g) {
     var row = document.createElement('div'); row.className = 'row';
-    var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Song ' + r.id);
-    row.appendChild(t);
-    row.appendChild(mk('LOAD A', '', function () { isSong ? A.load(r) : A.loadStem(r); }));
-    row.appendChild(mk('LOAD B', '', function () { isSong ? B.load(r) : B.loadStem(r); }));
-    row.appendChild(mk('DOWNLOAD', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }, isSong ? 'Download all stems (zip)' : 'Download this stem'));
-    row.appendChild(mk('DELETE', 'del', async function () {
-      if (!confirm('Delete "' + (r.track_name || 'this item') + '"? This cannot be undone.')) return;
+    var tag = document.createElement('span'); tag.className = 'ctag'; tag.style.color = g.color; tag.style.borderColor = g.color; tag.textContent = g.label;
+    var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Stem ' + r.id); t.title = r.track_name || '';
+    row.appendChild(tag); row.appendChild(t);
+    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg>', 'Delete this saved stem', 'del', async function () {
+      if (!confirm('Delete "' + (r.track_name || 'this stem') + '"? This cannot be undone.')) return;
       try {
         var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
         if (!res.ok) throw new Error('Delete failed');
-        rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'item') + '.');
+        rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'stem') + '.');
       } catch (err) { setStatus('Could not delete. Try again.'); }
-    }, 'Delete'));
+    }));
+    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Rename', '', async function () {
+      var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
+      try {
+        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_name: nn }) });
+        if (!res.ok) throw new Error('Rename failed');
+        r.track_name = nn; renderList();
+      } catch (err) { setStatus('Could not rename. Try again.'); }
+    }));
+    var pb = ib('&#9654;', 'Play this stem', '', function () { preview(r, pb); }); row.appendChild(pb);
+    row.appendChild(ib('&#8681;', 'Download this stem', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }));
+    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r); };
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r); };
+    row.appendChild(la); row.appendChild(lb);
     body.appendChild(row);
   }
   function renderList() {
     var q = ($('#q').value || '').toLowerCase().trim();
     listEl.innerHTML = '';
-    if (!token) { listEl.innerHTML = '<div class="empty">Your songs appear here once you are logged in.</div>'; return; }
-    var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'Nothing here yet. Drop a song in the box to split it, then hit SAVE under a stem to keep it in its folder.') + '</div>'; return; }
-    var groups = FOLDERS.map(function (f) { return { key: f[0], label: f[1], color: f[2], dflt: true, items: shown.filter(function (r) { return r.instrument && folderOf(r) === f[0]; }) }; });
-    groups.push({ key: 'songs', label: 'SPLIT SONGS (all 4 stems)', color: '#E7A33E', dflt: false, items: shown.filter(function (r) { return !r.instrument; }), song: true });
-    groups.forEach(function (g) {
-      if (!g.items.length) return;
-      var open = g.key in folderOpen ? folderOpen[g.key] : (q ? true : g.dflt);
+    if (!token) { listEl.innerHTML = '<div class="empty">Log in to browse your saved stems here.</div>'; return; }
+    var saved = rows.filter(function (r) { return !!r.instrument; });
+    var shown = saved.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
+    var cnt = document.getElementById('libCount'); if (cnt) cnt.textContent = '(' + saved.length + ')';
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (saved.length ? 'No match.' : 'No saved stems yet &mdash; hit SAVE on a stem to keep one here.') + '</div>'; return; }
+    FOLDERS.forEach(function (f) {
+      var g = { key: f[0], label: f[1], color: f[2] };
+      var items = shown.filter(function (r) { return folderOf(r) === f[0]; });
+      if (!items.length) return;
+      var open = g.key in folderOpen ? folderOpen[g.key] : true;
       var head = document.createElement('div'); head.className = 'fhead'; head.style.color = g.color;
-      head.innerHTML = '<span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span><span>' + g.label + '</span><span class="ct">' + g.items.length + '</span>';
+      head.innerHTML = '<span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span><span>' + g.label + '</span><span class="ct">' + items.length + '</span>';
       var body = document.createElement('div'); body.className = 'fbody' + (open ? '' : ' closed');
       head.onclick = function () { folderOpen[g.key] = !open; renderList(); };
       listEl.appendChild(head); listEl.appendChild(body);
-      g.items.forEach(function (r) { addRow(body, r, !!g.song); });
+      items.forEach(function (r) { addRow(body, r, g); });
     });
   }
   $('#q').addEventListener('input', renderList);
   async function loadLibrary() {
     if (!token) { renderList(); return; }
     try {
-      var r = await fetch('/api/v1/my-stems?include_unsaved=true&token=' + encodeURIComponent(token));
+      var r = await fetch('/api/v1/my-stems?token=' + encodeURIComponent(token));
       if (!r.ok) throw new Error('Could not load your songs.');
       var all = await r.json();
       // whole splits only (a row with no single instrument holds all four stems)
