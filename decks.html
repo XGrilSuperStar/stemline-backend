@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Stemline 101 Decks: load two of your split songs onto decks A and B, match the tempo and mash up their vocals, drums, bass and instruments.">
+<title>Decks — Stemline 101</title>
+<link rel="canonical" href="https://stemline101.com/decks">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0B0B0D;
+    --chrome: #D8DCE2;
+    --chrome-dim: rgba(216,220,226,0.6);
+    --amber: #E7A33E;
+    --red: #ff2d3d;
+    --red-dim: #7a1a22;
+    --body: #f3f4f6;
+    --body-edge: #d3d6db;
+    --ink: #2a2d33;
+    --c-vocals: #ff5540; --c-drums: #ffa022; --c-bass: #2fe08a; --c-other: #3ab6ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--void); color: var(--chrome); font-family: 'Inter', system-ui, sans-serif; }
+  .site-nav { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; padding: 0.7rem 1.5rem; background: linear-gradient(180deg, #1d1d21, #121214); border-bottom: 1px solid rgba(216,220,226,0.14); }
+  .site-nav .brand { font: 800 1.35rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.05em; color: var(--chrome); text-decoration: none; }
+  .site-nav nav { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-left: auto; }
+  .site-nav nav a { font: 600 0.8rem 'Inter', sans-serif; color: var(--chrome-dim); text-decoration: none; }
+  .site-nav nav a:hover { color: var(--amber); }
+  .site-nav nav a.here { color: var(--amber); border-bottom: 2px solid var(--amber); }
+  .site-footer { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--chrome-dim); font-size: 0.85rem; border-top: 1px solid rgba(216,220,226,0.14); margin-top: 2rem; }
+  .site-footer a { color: inherit; text-decoration: underline; }
+  .fit { width: 100%; overflow: hidden; }
+  main { max-width: 1400px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
+  .hint { color: var(--chrome-dim); font-size: 0.85rem; margin: 0 0 0.9rem; }
+
+  /* ---------- controller body ---------- */
+  .board {
+    width: 1180px; transform-origin: top left;
+    display: grid; grid-template-columns: 1fr 400px 1fr; gap: 14px;
+    padding: 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #fbfbfc, var(--body) 40%, var(--body-edge));
+    box-shadow: 0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,0.12);
+    color: var(--ink);
+  }
+  .deck { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .deck-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .deck-name { font: 800 1.9rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }
+  .deck-name span { color: var(--red); }
+  .deck-song { flex: 1; min-width: 0; font: 500 0.72rem 'JetBrains Mono', monospace; color: #666b74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+
+  .wheel-wrap { position: relative; align-self: center; width: 260px; aspect-ratio: 1; }
+  .wheel-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; border-radius: 50%; }
+  .wheel-wrap canvas:active { cursor: grabbing; }
+
+  .btnrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .pbtn {
+    min-width: 84px; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid #b9bdc5;
+    background: linear-gradient(180deg, #fff, #e4e6ea); color: var(--ink);
+    font: 700 0.8rem 'JetBrains Mono', monospace; letter-spacing: 0.08em; cursor: pointer;
+    box-shadow: 0 2px 0 #aeb2ba;
+  }
+  .pbtn:active { transform: translateY(2px); box-shadow: 0 0 0 #aeb2ba; }
+  .pbtn.play.on { background: linear-gradient(180deg, #ff5a68, var(--red)); color: #fff; border-color: #c21d2b; box-shadow: 0 0 14px rgba(255,45,61,0.7), 0 2px 0 #9c1420; }
+  .pbtn.sync.on { border-color: var(--red); color: var(--red); box-shadow: 0 0 10px rgba(255,45,61,0.45), 0 2px 0 #aeb2ba; }
+
+  .tempo { display: flex; align-items: center; gap: 10px; }
+  .tempo label { font: 700 0.65rem 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: #666b74; }
+  .tempo input { flex: 1; accent-color: var(--red); }
+  .bpm { min-width: 74px; text-align: right; font: 700 1.1rem 'JetBrains Mono', monospace; color: var(--ink); }
+
+  .stems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .strip { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px 10px; border-radius: 10px; background: linear-gradient(180deg, #e9ebee, #dcdfe4); border: 1px solid #c6c9cf; }
+  .strip .nm { font: 800 0.72rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
+  .strip[data-s="vocals"] .nm { color: #d13b27; } .strip[data-s="drums"] .nm { color: #c77a0d; }
+  .strip[data-s="bass"] .nm { color: #138a50; } .strip[data-s="other"] .nm { color: #1f86c9; }
+  .strip .led { width: 10px; height: 10px; border-radius: 50%; background: #b9bdc5; }
+  .strip.live .led { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .strip input[type=range] { writing-mode: vertical-lr; direction: rtl; height: 150px; width: 28px; accent-color: var(--red); }
+  .strip .mute { font: 700 0.65rem 'JetBrains Mono', monospace; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #b9bdc5; background: #fff; cursor: pointer; color: var(--ink); }
+  .strip .mute.on { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* ---------- center ---------- */
+  .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .screen { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: inset 0 0 30px rgba(255,45,61,0.12), 0 0 0 3px #e2e4e8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
+  #wave { height: 170px; touch-action: none; }
+  #over { height: 40px; cursor: pointer; }
+  .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: #ff6a76; letter-spacing: 0.08em; }
+  .lib { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: 0 0 0 3px #e2e4e8; display: flex; flex-direction: column; min-height: 0; }
+  .lib-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #25272c; }
+  .lib-top b { font: 800 0.8rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.08em; color: var(--red); text-transform: uppercase; }
+  .lib-top input { flex: 1; min-width: 0; background: #15161a; border: 1px solid #2b2d33; border-radius: 6px; color: var(--chrome); padding: 0.4rem 0.6rem; font: 500 0.8rem 'Inter', sans-serif; }
+  .list { max-height: 150px; overflow-y: auto; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 0.45rem 10px; border-bottom: 1px solid #1c1d21; font-size: 0.85rem; }
+  .row:hover { background: #15161a; }
+  .row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--chrome); }
+  .row button { font: 800 0.7rem 'JetBrains Mono', monospace; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid var(--red-dim); background: #1a0b0d; color: #ff6a76; cursor: pointer; }
+  .row button:hover { background: var(--red-dim); color: #fff; }
+  .empty { padding: 1rem; color: var(--chrome-dim); font-size: 0.85rem; }
+  .empty a { color: var(--amber); }
+
+  .xfade { padding: 10px 14px 12px; border-radius: 12px; background: linear-gradient(180deg, #e9ebee, #dcdfe4); border: 1px solid #c6c9cf; }
+  .xfade .lbls { display: flex; justify-content: space-between; font: 800 0.8rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.06em; color: #666b74; }
+  .xfade input { width: 100%; accent-color: var(--red); }
+  .master { display: flex; align-items: center; gap: 10px; }
+  .master label { font: 700 0.65rem 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: #666b74; }
+  .master input { flex: 1; accent-color: var(--red); }
+  #status { min-height: 1.2rem; margin-top: 0.8rem; color: var(--chrome-dim); font: 500 0.78rem 'JetBrains Mono', monospace; }
+
+</style>
+</head>
+<body>
+<header class="site-nav">
+  <a class="brand" href="/">STEMLINE 101</a>
+  <nav>
+    <a href="/">Mixer</a>
+    <a href="/decks" class="here">Decks</a>
+    <a href="/sampler">Sampler</a>
+    <a href="/notation-viewer">Sheet music</a>
+    <a href="/audio-to-midi">Audio to MIDI</a>
+    <a href="/guides">Guides</a>
+    <a href="/about">About</a>
+    <a href="/faq">FAQ</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <p class="hint">Split songs at home, save them, then load two onto A and B. Every stem has its own fader. Both decks start at 120 BPM.</p>
+
+  <div class="fit" id="fit"><div class="board" id="board">
+    <!-- DECK A -->
+    <section class="deck" id="deckA">
+      <div class="deck-head"><div class="deck-name"><span>A</span> DECK</div><div class="deck-song" data-song>Empty</div></div>
+      <div class="wheel-wrap"><canvas data-wheel width="600" height="600"></canvas></div>
+      <div class="btnrow">
+        <button class="pbtn" data-cue>CUE</button>
+        <button class="pbtn play" data-play>&#9654; PLAY</button>
+        <button class="pbtn sync" data-sync>SYNC</button>
+      </div>
+      <div class="tempo"><label>TEMPO</label><input type="range" data-tempo min="90" max="150" step="0.1" value="120"><div class="bpm" data-bpm>120.0</div></div>
+      <div class="stems" data-stems></div>
+    </section>
+
+    <!-- CENTER -->
+    <section class="center">
+      <div class="screen">
+        <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
+        <canvas id="wave" width="1200" height="340"></canvas>
+        <canvas id="over" width="1200" height="80"></canvas>
+      </div>
+      <div class="lib">
+        <div class="lib-top"><b>Library</b><input id="q" type="search" placeholder="Search your songs"></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="xfade">
+        <div class="lbls"><span>A</span><span>CROSSFADER</span><span>B</span></div>
+        <input type="range" id="xf" min="0" max="100" value="50">
+      </div>
+      <div class="master"><label>MASTER</label><input type="range" id="master" min="0" max="100" value="85"></div>
+    </section>
+
+    <!-- DECK B -->
+    <section class="deck" id="deckB">
+      <div class="deck-head"><div class="deck-name"><span>B</span> DECK</div><div class="deck-song" data-song>Empty</div></div>
+      <div class="wheel-wrap"><canvas data-wheel width="600" height="600"></canvas></div>
+      <div class="btnrow">
+        <button class="pbtn" data-cue>CUE</button>
+        <button class="pbtn play" data-play>&#9654; PLAY</button>
+        <button class="pbtn sync" data-sync>SYNC</button>
+      </div>
+      <div class="tempo"><label>TEMPO</label><input type="range" data-tempo min="90" max="150" step="0.1" value="120"><div class="bpm" data-bpm>120.0</div></div>
+      <div class="stems" data-stems></div>
+    </section>
+  </div></div>
+  <div id="status"></div>
+</main>
+
+<footer class="site-footer">
+  <div style="display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="/about">About</a>
+    <a href="/faq">FAQ</a>
+    <a href="/guides">Guides</a>
+    <a href="/contact">Contact</a>
+  </div>
+  <div style="margin-top:0.8rem;">&copy; 2026 stemline101.com. All rights reserved.</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var BASE_BPM = 120;
+  var STEMS = ['vocals', 'drums', 'bass', 'other'];
+  var LABEL = { vocals: 'VOCALS', drums: 'DRUMS', bass: 'BASS', other: 'INSTR.' };
+  var COLOR = { vocals: '#ff5540', drums: '#ffa022', bass: '#2fe08a', other: '#3ab6ff' };
+  var token = null;
+  try { token = localStorage.getItem('soundlounge101_token'); } catch (e) {}
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var statusEl = $('#status');
+  function setStatus(t) { statusEl.textContent = t || ''; }
+
+  var ctx = null, master = null;
+  function ensureCtx() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = Number($('#master').value) / 100;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  /* ---------- a deck: 4 stems on one shared clock ---------- */
+  function Deck(el, side) {
+    var d = this;
+    d.el = el; d.side = side;
+    d.bufs = {}; d.peaks = null; d.duration = 0;
+    d.pos = 0;                 // song seconds (at the stretched 120 BPM timeline)
+    d.cue = 0;
+    d.playing = false;
+    d.rate = 1;                // tempo / BASE_BPM
+    d.bend = 0;                // temporary nudge from the jog wheel
+    d.srcs = {};
+    d.startCtx = 0; d.startPos = 0;
+    d.angle = 0;
+    d.name = '';
+    d.synced = false;
+    d.vol = {}; d.muted = {};
+    d.xf = null;               // crossfader gain
+    d.stemGain = {};
+
+    var stemsEl = $('[data-stems]', el);
+    STEMS.forEach(function (s) {
+      d.vol[s] = 0.8; d.muted[s] = false;
+      var strip = document.createElement('div');
+      strip.className = 'strip'; strip.dataset.s = s;
+      strip.innerHTML = '<div class="led"></div><div class="nm">' + LABEL[s] + '</div>' +
+        '<input type="range" min="0" max="100" value="80" aria-label="' + LABEL[s] + ' volume">' +
+        '<button class="mute" type="button">MUTE</button>';
+      stemsEl.appendChild(strip);
+      $('input', strip).addEventListener('input', function (e) { d.vol[s] = e.target.value / 100; d.applyGains(); });
+      $('.mute', strip).addEventListener('click', function (e) {
+        d.muted[s] = !d.muted[s]; e.currentTarget.classList.toggle('on', d.muted[s]); d.applyGains();
+      });
+    });
+
+    $('[data-play]', el).addEventListener('click', function () { d.toggle(); });
+    $('[data-cue]', el).addEventListener('click', function () { d.doCue(); });
+    $('[data-sync]', el).addEventListener('click', function () { d.doSync(); });
+    $('[data-tempo]', el).addEventListener('input', function (e) { d.setBpm(Number(e.target.value)); d.setSync(false); });
+
+    d.wheel = $('[data-wheel]', el);
+    d.bindWheel();
+  }
+
+  Deck.prototype.nodes = function () {
+    var d = this; ensureCtx();
+    if (d.xf) return;
+    d.xf = ctx.createGain();
+    d.xf.connect(master);
+    STEMS.forEach(function (s) { var g = ctx.createGain(); g.connect(d.xf); d.stemGain[s] = g; });
+    d.applyGains(); applyCrossfader();
+  };
+  Deck.prototype.applyGains = function () {
+    var d = this; if (!d.xf) return;
+    STEMS.forEach(function (s) {
+      var live = !d.muted[s] && d.vol[s] > 0.02;
+      d.stemGain[s].gain.setTargetAtTime(d.muted[s] ? 0 : d.vol[s], ctx.currentTime, 0.015);
+      var strip = $('.strip[data-s="' + s + '"]', d.el);
+      strip.classList.toggle('live', live && d.playing && !!d.bufs[s]);
+    });
+  };
+  Deck.prototype.curRate = function () { return Math.max(0.25, this.rate + this.bend); };
+  Deck.prototype.position = function () {
+    var d = this;
+    if (!d.playing) return d.pos;
+    var p = d.startPos + (ctx.currentTime - d.startCtx) * d.curRate();
+    return Math.min(p, d.duration);
+  };
+  Deck.prototype.startSources = function (at) {
+    var d = this; d.nodes();
+    d.stopSources();
+    d.startCtx = ctx.currentTime + 0.03; d.startPos = at;
+    STEMS.forEach(function (s) {
+      var b = d.bufs[s]; if (!b) return;
+      var src = ctx.createBufferSource();
+      src.buffer = b; src.playbackRate.value = d.curRate();
+      src.connect(d.stemGain[s]);
+      src.start(d.startCtx, Math.min(at, Math.max(0, b.duration - 0.01)));
+      d.srcs[s] = src;
+    });
+  };
+  Deck.prototype.stopSources = function () {
+    var d = this;
+    Object.keys(d.srcs).forEach(function (s) { try { d.srcs[s].stop(); } catch (e) {} });
+    d.srcs = {};
+  };
+  Deck.prototype.rebase = function () {   // after a rate change keep position continuous
+    var d = this;
+    if (!d.playing) return;
+    var p = d.position();
+    d.startPos = p; d.startCtx = ctx.currentTime;
+    Object.keys(d.srcs).forEach(function (s) { d.srcs[s].playbackRate.setValueAtTime(d.curRate(), ctx.currentTime); });
+  };
+  Deck.prototype.play = function () {
+    var d = this; if (!d.duration) { setStatus('Load a song onto deck ' + d.side + ' first.'); return; }
+    ensureCtx();
+    if (d.pos >= d.duration - 0.05) d.pos = 0;
+    d.playing = true;
+    d.startSources(d.pos);
+    $('[data-play]', d.el).classList.add('on'); $('[data-play]', d.el).innerHTML = '&#10074;&#10074; PAUSE';
+    d.applyGains();
+  };
+  Deck.prototype.pause = function () {
+    var d = this;
+    if (d.playing) d.pos = d.position();
+    d.playing = false; d.stopSources();
+    $('[data-play]', d.el).classList.remove('on'); $('[data-play]', d.el).innerHTML = '&#9654; PLAY';
+    d.applyGains();
+  };
+  Deck.prototype.toggle = function () { this.playing ? this.pause() : this.play(); };
+  Deck.prototype.seek = function (t) {
+    var d = this; t = Math.max(0, Math.min(d.duration || 0, t));
+    var was = d.playing;
+    d.pos = t;
+    if (was) { d.startSources(t); }
+  };
+  Deck.prototype.doCue = function () {
+    var d = this;
+    if (d.playing) { d.pause(); d.pos = d.cue; }
+    else d.cue = d.pos;
+  };
+  Deck.prototype.setBpm = function (bpm) {
+    var d = this;
+    d.rate = bpm / BASE_BPM;
+    $('[data-bpm]', d.el).textContent = bpm.toFixed(1);
+    $('[data-tempo]', d.el).value = bpm;
+    d.rebase();
+  };
+  Deck.prototype.bpm = function () { return this.rate * BASE_BPM; };
+  Deck.prototype.setSync = function (on) {
+    this.synced = on; $('[data-sync]', this.el).classList.toggle('on', on);
+  };
+  Deck.prototype.doSync = function () {
+    var d = this, other = d === A ? B : A;
+    d.setBpm(other.bpm()); d.setSync(true);
+    // line the beats up too: put this deck on the same beat phase as the other
+    if (d.duration && other.duration) {
+      var beat = 60 / BASE_BPM;
+      var phase = other.position() % beat;
+      var mine = d.position();
+      var snapped = Math.floor(mine / beat) * beat + phase;
+      d.seek(snapped);
+    }
+  };
+
+  /* ---------- load a song (4 stems, tempo-matched on the server) ---------- */
+  Deck.prototype.load = async function (row) {
+    var d = this;
+    ensureCtx();
+    d.pause(); d.pos = 0; d.cue = 0; d.bufs = {}; d.peaks = null; d.duration = 0;
+    $('[data-song]', d.el).textContent = 'Loading…';
+    setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
+    try {
+      var got = await Promise.all(STEMS.map(async function (s) {
+        var url = '/api/v1/my-stems/' + encodeURIComponent(row.id) + '/download/' + s +
+          '?bpm=' + BASE_BPM + '&token=' + encodeURIComponent(token);
+        var res = await fetch(url);
+        if (!res.ok) return null;                 // a missing stem just stays silent
+        return ctx.decodeAudioData(await res.arrayBuffer());
+      }));
+      var any = false;
+      STEMS.forEach(function (s, i) { if (got[i]) { d.bufs[s] = got[i]; any = true; } });
+      if (!any) throw new Error('That song has no stems to load.');
+      d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (s) { return d.bufs[s].duration; }));
+      d.name = row.track_name;
+      d.peaks = buildPeaks(d);
+      $('[data-song]', d.el).textContent = d.name;
+      setStatus(d.name + ' is on deck ' + d.side + '.');
+      STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = d.bufs[s] ? 1 : 0.4; });
+    } catch (e) {
+      $('[data-song]', d.el).textContent = 'Empty';
+      setStatus('Could not load that song. ' + (e.message || ''));
+    }
+  };
+
+  function buildPeaks(d) {
+    var N = Math.ceil(d.duration * 50);     // 50 peaks per second
+    var out = new Float32Array(N);
+    STEMS.forEach(function (s) {
+      var b = d.bufs[s]; if (!b) return;
+      var ch = b.getChannelData(0), per = b.sampleRate / 50;
+      for (var i = 0; i < N; i++) {
+        var a = Math.floor(i * per), z = Math.min(ch.length, Math.floor((i + 1) * per)), m = 0;
+        for (var k = a; k < z; k += 8) { var v = Math.abs(ch[k]); if (v > m) m = v; }
+        out[i] += m;
+      }
+    });
+    var mx = 0.0001; for (var j = 0; j < N; j++) if (out[j] > mx) mx = out[j];
+    for (var q = 0; q < N; q++) out[q] /= mx;
+    return out;
+  }
+
+  /* ---------- jog wheel ---------- */
+  Deck.prototype.bindWheel = function () {
+    var d = this, cv = d.wheel, drag = null;
+    function ang(e) { var r = cv.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); }
+    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); drag = { a: ang(e), t: performance.now() }; });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var a = ang(e), da = a - drag.a;
+      if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      drag.a = a; d.angle += da;
+      if (d.playing) { d.bend = Math.max(-0.3, Math.min(0.3, da * 1.2)); d.rebase(); }
+      else if (d.duration) { d.pos = Math.max(0, Math.min(d.duration, d.pos + da * 0.6)); }
+    });
+    function end() { if (!drag) return; drag = null; if (d.bend) { d.bend = 0; d.rebase(); } }
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  };
+  Deck.prototype.drawWheel = function (dt) {
+    var d = this, cv = d.wheel, g = cv.getContext('2d'), W = cv.width, c = W / 2;
+    if (d.playing) d.angle += dt * d.curRate() * (Math.PI * 2) * 0.4167; // ~33 rpm
+    g.clearRect(0, 0, W, W);
+    var glow = d.playing ? 1 : 0.35;
+    // outer ring
+    var rg = g.createRadialGradient(c, c, c * 0.55, c, c, c * 0.98);
+    rg.addColorStop(0, '#dfe2e7'); rg.addColorStop(1, '#bfc3ca');
+    g.beginPath(); g.arc(c, c, c * 0.98, 0, 7); g.fillStyle = rg; g.fill();
+    // platter
+    g.beginPath(); g.arc(c, c, c * 0.88, 0, 7); g.fillStyle = '#16171b'; g.fill();
+    // groove rings
+    g.lineWidth = 1;
+    for (var r = 0.5; r < 0.86; r += 0.045) { g.beginPath(); g.arc(c, c, c * r, 0, 7); g.strokeStyle = 'rgba(255,255,255,0.05)'; g.stroke(); }
+    // progress arc (red glow)
+    var prog = d.duration ? d.position() / d.duration : 0;
+    g.save(); g.shadowColor = 'rgba(255,45,61,' + glow + ')'; g.shadowBlur = 24 * glow;
+    g.lineWidth = 16; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,45,61,' + (0.25 + 0.75 * glow) + ')';
+    g.beginPath(); g.arc(c, c, c * 0.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); g.stroke();
+    g.restore();
+    g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,0.06)';
+    g.beginPath(); g.arc(c, c, c * 0.8, -Math.PI / 2 + Math.PI * 2 * prog, Math.PI * 1.5); g.stroke();
+    // spinning marker + spokes
+    g.save(); g.translate(c, c); g.rotate(d.angle);
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    for (var k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.fillRect(-4, c * 0.2, 8, c * 0.42); }
+    g.shadowColor = '#ff2d3d'; g.shadowBlur = 16 * glow; g.fillStyle = '#ff2d3d';
+    g.beginPath(); g.arc(0, -c * 0.62, 12, 0, 7); g.fill();
+    g.restore();
+    // centre display
+    g.beginPath(); g.arc(c, c, c * 0.36, 0, 7); g.fillStyle = '#0a0a0c'; g.fill();
+    g.lineWidth = 6; g.strokeStyle = 'rgba(255,45,61,' + (0.3 + 0.7 * glow) + ')'; g.stroke();
+    g.fillStyle = '#ff6a76'; g.textAlign = 'center';
+    g.font = '700 ' + (c * 0.22) + 'px JetBrains Mono, monospace';
+    g.fillText(d.bpm().toFixed(1), c, c + c * 0.03);
+    g.font = '700 ' + (c * 0.09) + 'px JetBrains Mono, monospace';
+    g.fillStyle = 'rgba(255,106,118,0.7)';
+    g.fillText('BPM', c, c + c * 0.15);
+    g.fillText(fmt(d.position()), c, c - c * 0.17);
+  };
+
+  function fmt(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+
+  /* ---------- crossfader + master ---------- */
+  var A, B;
+  function applyCrossfader() {
+    var v = Number($('#xf').value) / 100;
+    var ga = Math.cos(v * Math.PI / 2), gb = Math.cos((1 - v) * Math.PI / 2);   // equal-power
+    if (A && A.xf) A.xf.gain.setTargetAtTime(ga, ctx.currentTime, 0.015);
+    if (B && B.xf) B.xf.gain.setTargetAtTime(gb, ctx.currentTime, 0.015);
+  }
+  $('#xf').addEventListener('input', function () { if (ctx) applyCrossfader(); });
+  $('#master').addEventListener('input', function (e) { if (master) master.gain.setTargetAtTime(e.target.value / 100, ctx.currentTime, 0.015); });
+
+  /* ---------- centre screen ---------- */
+  var wave = $('#wave'), over = $('#over');
+  var WINDOW = 8;    // seconds shown either side-to-side on the zoomed wave
+  function drawWaves() {
+    var g = wave.getContext('2d'), W = wave.width, H = wave.height;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    [[A, 0, '#ff2d3d'], [B, 1, '#ffb347']].forEach(function (x) {
+      var d = x[0], i = x[1], col = x[2], top = i * (H / 2), h = H / 2, mid = top + h / 2;
+      g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+      if (!d.peaks) { g.fillStyle = '#444'; g.font = '700 22px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side + ' EMPTY', 16, mid + 8); return; }
+      var pos = d.position(), cur = d.curRate();
+      var t0 = pos - WINDOW / 2 * cur;     // faster tempo shows more song per screen so beats stay aligned
+      var span = WINDOW * cur;
+      // beat lines (every beat of the 120 BPM grid; thick on each bar)
+      var beat = 60 / BASE_BPM;
+      for (var b = Math.ceil(t0 / beat) * beat; b < t0 + span; b += beat) {
+        var bx = (b - t0) / span * W, bar = Math.round(b / beat) % 4 === 0;
+        g.strokeStyle = bar ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.1)';
+        g.beginPath(); g.moveTo(bx, top + 4); g.lineTo(bx, top + h - 4); g.stroke();
+      }
+      g.fillStyle = col; g.globalAlpha = 0.9;
+      for (var px = 0; px < W; px += 2) {
+        var t = t0 + px / W * span, k = Math.floor(t * 50);
+        if (k < 0 || k >= d.peaks.length) continue;
+        var a = d.peaks[k] * (h / 2 - 6);
+        g.fillRect(px, mid - a, 2, a * 2 || 1);
+      }
+      g.globalAlpha = 1;
+    });
+    // shared playhead
+    g.strokeStyle = '#fff'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  }
+  function drawOverview() {
+    var g = over.getContext('2d'), W = over.width, H = over.height;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    [[A, 0, '#ff2d3d'], [B, 1, '#ffb347']].forEach(function (x) {
+      var d = x[0], i = x[1], col = x[2], top = i * (H / 2), h = H / 2, mid = top + h / 2;
+      if (!d.peaks) return;
+      g.fillStyle = col; g.globalAlpha = 0.55;
+      for (var px = 0; px < W; px += 2) {
+        var k = Math.floor(px / W * d.peaks.length), a = d.peaks[k] * (h / 2 - 2);
+        g.fillRect(px, mid - a, 2, a * 2 || 1);
+      }
+      g.globalAlpha = 1;
+      var x0 = d.position() / d.duration * W;
+      g.fillStyle = '#fff'; g.fillRect(x0 - 1, top, 2, h);
+    });
+  }
+  over.addEventListener('pointerdown', function (e) {
+    var r = over.getBoundingClientRect(), y = (e.clientY - r.top) / r.height, x = (e.clientX - r.left) / r.width;
+    var d = y < 0.5 ? A : B; if (d.duration) d.seek(x * d.duration);
+  });
+  // drag the zoomed wave to scrub that deck's half
+  (function () {
+    var drag = null;
+    wave.addEventListener('pointerdown', function (e) {
+      var r = wave.getBoundingClientRect(), d = (e.clientY - r.top) / r.height < 0.5 ? A : B;
+      if (!d.duration) return;
+      wave.setPointerCapture(e.pointerId); drag = { d: d, x: e.clientX, p: d.position() };
+    });
+    wave.addEventListener('pointermove', function (e) {
+      if (!drag) return; var r = wave.getBoundingClientRect();
+      var dx = (e.clientX - drag.x) / r.width * WINDOW * drag.d.curRate();
+      drag.d.seek(drag.p - dx);
+    });
+    function end() { drag = null; } wave.addEventListener('pointerup', end); wave.addEventListener('pointercancel', end);
+  })();
+
+  /* ---------- library ---------- */
+  var rows = [];
+  var listEl = $('#list');
+  function renderList() {
+    var q = ($('#q').value || '').toLowerCase().trim();
+    listEl.innerHTML = '';
+    var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
+    if (!token) { listEl.innerHTML = '<div class="empty"><a href="/">Log in</a> on the main page, then come back.</div>'; return; }
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Split one on the <a href="/">main page</a>.') + '</div>'; return; }
+    shown.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'row';
+      var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Song ' + r.id);
+      var a = document.createElement('button'); a.type = 'button'; a.textContent = 'LOAD A';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'LOAD B';
+      a.onclick = function () { A.load(r); }; b.onclick = function () { B.load(r); };
+      row.appendChild(t); row.appendChild(a); row.appendChild(b); listEl.appendChild(row);
+    });
+  }
+  $('#q').addEventListener('input', renderList);
+  async function loadLibrary() {
+    if (!token) { renderList(); return; }
+    try {
+      var r = await fetch('/api/v1/my-stems?include_unsaved=true&token=' + encodeURIComponent(token));
+      if (!r.ok) throw new Error('Could not load your songs.');
+      var all = await r.json();
+      // whole splits only (a row with no single instrument holds all four stems)
+      rows = all.filter(function (s) { return !s.instrument; }).sort(function (x, y) { return (y.id || 0) - (x.id || 0); });
+      renderList();
+    } catch (e) { setStatus(e.message); }
+  }
+
+  /* ---------- keep the controller one wide rectangle on any screen ---------- */
+  var fitEl = $('#fit'), boardEl = $('#board');
+  function fit() {
+    var k = Math.min(1, fitEl.clientWidth / 1180);
+    boardEl.style.transform = 'translateX(' + Math.max(0, (fitEl.clientWidth - 1180 * k) / 2) + 'px) scale(' + k + ')';
+    fitEl.style.height = Math.ceil(boardEl.offsetHeight * k) + 'px';
+  }
+  window.addEventListener('resize', fit); fit(); setTimeout(fit, 400);
+
+  /* ---------- main loop ---------- */
+  A = new Deck($('#deckA'), 'A');
+  B = new Deck($('#deckB'), 'B');
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    [A, B].forEach(function (d) {
+      if (d.playing && d.position() >= d.duration - 0.02) d.pause();
+      d.drawWheel(dt);
+    });
+    $('#rA').textContent = 'A ' + fmt(A.position());
+    $('#rB').textContent = 'B ' + fmt(B.position());
+    drawWaves(); drawOverview();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // space = play/pause the deck the crossfader favours; handy for live sets
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /input|textarea/i.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (e.code === 'Space') { e.preventDefault(); (Number($('#xf').value) <= 50 ? A : B).toggle(); }
+  });
+
+  loadLibrary();
+})();
+</script>
+</body>
+</html>
