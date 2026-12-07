@@ -174,7 +174,7 @@
 <header class="site-nav">
   <a class="brand" href="/"><svg class="mark" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="30" y1="110" x2="190" y2="110"><stop offset="0%" stop-color="#FFB020"/><stop offset="100%" stop-color="#3CFDE0"/></linearGradient></defs><circle cx="110" cy="110" r="98" fill="#0E1013"/><circle cx="110" cy="110" r="98" fill="none" stroke="#3ab6ff" stroke-width="4" opacity="0.6"/><g stroke="url(#wg)" stroke-width="10" stroke-linecap="round" fill="none"><line x1="40" y1="110" x2="40" y2="110"/><line x1="60" y1="90" x2="60" y2="130"/><line x1="80" y1="65" x2="80" y2="155"/><line x1="100" y1="100" x2="100" y2="120"/><line x1="120" y1="45" x2="120" y2="175"/><line x1="140" y1="80" x2="140" y2="140"/><line x1="160" y1="95" x2="160" y2="125"/><line x1="180" y1="105" x2="180" y2="115"/></g></svg><span>STEMLINE 101</span></a>
   <nav>
-    <a href="/">Mixer</a>
+    <a href="#how-to-use">How to use</a>
     <a href="/decks" class="here">Decks</a>
     <a href="/sampler">Sampler</a>
     <a href="/notation-viewer">Sheet music</a>
@@ -189,7 +189,7 @@
 </header>
 
 <main>
-  <p class="hint"><b>How it works:</b> 1) Drop an MP3 or WAV in the box under the screen. It splits into four stems (a few minutes) and lands on an empty deck. 2) Or pick a song you already split with LOAD A / LOAD B. 3) Press PLAY on both decks, balance with the crossfader, and use each stem fader to mix parts from different songs. Both decks start at 120 BPM; SYNC matches the other deck.</p>
+  <p class="hint"><b>How it works:</b> (<a href="#how-to-use" style="color:#E7A33E">full instructions below</a>) 0) Log in or sign up. 1) Drop an MP3 or WAV in the box under the screen. It splits into four stems (a few minutes) and lands on an empty deck. 2) Or pick a song you already split with LOAD A / LOAD B. 3) Press PLAY on both decks, balance with the crossfader, and use each stem fader to mix parts from different songs. Both decks start at 120 BPM; SYNC matches the other deck.</p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -243,6 +243,70 @@
   </div></div>
   <div id="status"></div>
 </main>
+
+<style>
+  .howto { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem; color: var(--chrome); font-family: 'Inter', sans-serif; line-height: 1.65; }
+  .howto h2 { font: 800 1.6rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.05em; margin: 2rem 0 0.6rem; color: var(--chrome); }
+  .howto h3 { font-size: 1rem; margin: 1.2rem 0 0.3rem; color: #E7A33E; }
+  .howto p, .howto li { font-size: 0.92rem; color: var(--chrome-dim); }
+  .howto ol, .howto ul { padding-left: 1.3rem; }
+  .howto li { margin: 0.35rem 0; }
+  .howto li b, .howto p b { color: var(--chrome); }
+  .howto a { color: #E7A33E; }
+  .howto .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+  .howto .uses a { display: block; border: 1px solid rgba(216,220,226,0.2); background: rgba(255,255,255,0.03); padding: 1rem; text-decoration: none; color: inherit; border-radius: 6px; }
+  .howto .uses b { display: block; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--chrome); }
+  .howto .uses span { font-size: 0.82rem; color: var(--chrome-dim); }
+</style>
+<section class="howto" id="how-to-use">
+  <h2>HOW TO USE STEMLINE 101</h2>
+  <p>Stemline 101 splits any song into separate stems (vocals, drums, bass and instruments) and gives you a two-deck mixing board to play with them. Mute the vocals for a karaoke track, loop just the drums, or blend parts from two different songs.</p>
+
+  <h3>Quick start</h3>
+  <ol>
+    <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
+    <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the box under the screen, or click the box to browse. Splitting takes a few minutes. When it finishes, the four stems land on an empty deck.</li>
+    <li><b>Or load a song you already split.</b> Open your Library and press LOAD A or LOAD B to put it on Deck A or Deck B.</li>
+    <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
+    <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
+  </ol>
+
+  <h3>The mixing board</h3>
+  <ul>
+    <li><b>Deck A and Deck B</b> each hold one song split into four stems: vocals, drums, bass and instruments.</li>
+    <li><b>PLAY and CUE</b> start playback and send the deck back to its start point.</li>
+    <li><b>TEMPO</b> speeds a deck up or slows it down. Both decks start at 120 BPM.</li>
+    <li><b>SYNC</b> matches the deck's tempo to the other deck so the two songs stay together.</li>
+    <li><b>Stem faders and mute buttons</b> let you bring each part up, turn it down, or cut it completely. This is how you remove the vocals or keep only the drums.</li>
+    <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
+    <li><b>Library</b> lists the songs you have split so you can load them onto either deck.</li>
+  </ul>
+
+  <h2>WHAT YOU CAN DO WITH STEMS</h2>
+  <div class="uses">
+    <a href="/guides/how-to-remove-vocals-from-a-song"><b>Remove vocals</b><span>Make an instrumental for karaoke or practice, or keep the vocal on its own as an acapella.</span></a>
+    <a href="/guides/how-to-make-a-mashup"><b>Make a mashup</b><span>Put a vocal from one song over the drums and bass of another.</span></a>
+    <a href="/guides/dj-techniques-with-stems"><b>DJ with stems</b><span>Bass swaps, acapella layers and drum loops for smoother transitions.</span></a>
+    <a href="/guides/how-to-sample-drum-breaks-and-vocal-phrases"><b>Sample</b><span>Pull a clean drum break or vocal phrase out of a song.</span></a>
+    <a href="/guides/practice-along-with-stems"><b>Practice along</b><span>Mute your own instrument and play with the original band.</span></a>
+    <a href="/guides/how-to-make-a-ringtone-from-a-song"><b>Make a ringtone</b><span>Choose the best 20 to 30 seconds of a song and shape it into a ringtone.</span></a>
+  </div>
+  <p><a href="/guides">Browse all guides</a></p>
+
+  <h2>COMMON QUESTIONS</h2>
+  <h3>What audio formats can I split into stems?</h3>
+  <p>Stemline 101 accepts MP3 and WAV files. If your song is in another format, convert it to MP3 or WAV first.</p>
+  <h3>How long does it take to split a song?</h3>
+  <p>Usually a few minutes, depending on the length of the song and how busy the server is. You can keep the page open and the stems appear on the deck when they are ready.</p>
+  <h3>How many songs can I split for free?</h3>
+  <p>The free plan includes 5 song splits per month, and it includes ads. Premium gives unlimited splits and no ads. See the pricing below.</p>
+  <h3>Can I remove the vocals from a song?</h3>
+  <p>Yes. Split the song, load it on a deck, and pull the vocals fader down or press its mute button. What is left is an instrumental.</p>
+  <h3>Can I mix stems from different songs?</h3>
+  <p>Yes. Load one song on Deck A and another on Deck B, press SYNC so the tempos match, then use each stem fader to blend parts from both. For example, a vocal from one track over the drums and bass of another.</p>
+  <h3>Do I need an account?</h3>
+  <p>You need a free account to split songs and keep a library. Use the Log in button at the top of the page to sign up. More answers are on the <a href="/faq">FAQ page</a>.</p>
+</section>
 
 <section class="pricing" id="pricing">
   <h2>PRICING</h2>
