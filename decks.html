@@ -15,6 +15,7 @@
     --chrome-dim: rgba(216,220,226,0.6);
     --amber: #E7A33E;
     --red: #ff2d3d;
+    --cyan: #3cfde0; --ok: #2fe08a;
     --red-dim: #7a1a22;
     --body: #f3f4f6;
     --body-edge: #d3d6db;
@@ -24,6 +25,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: var(--void); color: var(--chrome); font-family: 'Inter', system-ui, sans-serif; }
   .site-nav { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; padding: 0.7rem 1.5rem; background: linear-gradient(180deg, #1d1d21, #121214); border-bottom: 1px solid rgba(216,220,226,0.14); }
+  .site-nav .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .site-nav .brand .mark { width: 38px; height: 38px; display: block; }
   .site-nav .brand { font: 800 1.35rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.05em; color: var(--chrome); text-decoration: none; }
   .site-nav nav { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-left: auto; }
   .site-nav nav a { font: 600 0.8rem 'Inter', sans-serif; color: var(--chrome-dim); text-decoration: none; }
@@ -61,7 +64,7 @@
   .deck { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .deck-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .deck-name { font: 800 1.9rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }
-  .deck-name span { color: var(--red); }
+  .deck-name span { color: var(--cyan); }
   .deck-song { flex: 1; min-width: 0; font: 500 0.72rem 'JetBrains Mono', monospace; color: #666b74; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 
   .wheel-wrap { position: relative; align-self: center; width: 260px; aspect-ratio: 1; }
@@ -107,23 +110,24 @@
   .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
   #wave { height: 170px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
-  .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: #ff6a76; letter-spacing: 0.08em; }
-  .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #ffb3b9; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
+  .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.08em; }
+  .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #fff; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
   .drop:hover, .drop.over { background: linear-gradient(180deg,#5a1a21,#3a1015); border-color: #ff6b76; color: #fff; box-shadow: 0 0 30px rgba(255,45,61,0.8), inset 0 0 24px rgba(255,45,61,0.3); }
+  .drop.done { border-style: solid; border-color: var(--ok); background: linear-gradient(180deg,#0f3a22,#0a2415); color: #eafff2; box-shadow: 0 0 30px rgba(47,224,138,0.7), inset 0 0 20px rgba(47,224,138,0.25); }
   .drop.busy { cursor: progress; border-style: solid; }
   #dropMsg { font: 800 0.8rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
   #dropMsg span { display: block; margin-top: 2px; font-weight: 500; font-size: 0.68rem; color: var(--chrome-dim); letter-spacing: 0.02em; }
   #dropNote { margin-top: 4px; font: 500 0.68rem 'Inter', sans-serif; color: var(--chrome-dim); }
   .lib { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: 0 0 0 3px #e2e4e8; display: flex; flex-direction: column; min-height: 0; }
   .lib-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #25272c; }
-  .lib-top b { font: 800 0.8rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.08em; color: var(--red); text-transform: uppercase; }
+  .lib-top b { font: 800 0.8rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.08em; color: var(--cyan); text-transform: uppercase; }
   .lib-top input { flex: 1; min-width: 0; background: #15161a; border: 1px solid #2b2d33; border-radius: 6px; color: var(--chrome); padding: 0.4rem 0.6rem; font: 500 0.8rem 'Inter', sans-serif; }
   .list { max-height: 150px; overflow-y: auto; }
   .row { display: flex; align-items: center; gap: 8px; padding: 0.45rem 10px; border-bottom: 1px solid #1c1d21; font-size: 0.85rem; }
   .row:hover { background: #15161a; }
   .row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--chrome); }
-  .row button { font: 800 0.7rem 'JetBrains Mono', monospace; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid var(--red-dim); background: #1a0b0d; color: #ff6a76; cursor: pointer; }
-  .row button:hover { background: var(--red-dim); color: #fff; }
+  .row button { font: 800 0.7rem 'JetBrains Mono', monospace; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid #1e7f72; background: #0a1a18; color: var(--cyan); cursor: pointer; }
+  .row button:hover { background: #1e7f72; color: #fff; }
   .empty { padding: 1rem; color: var(--chrome-dim); font-size: 0.85rem; }
   .empty a { color: var(--amber); }
 
@@ -133,13 +137,14 @@
   .master { display: flex; align-items: center; gap: 10px; }
   .master label { font: 700 0.65rem 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: #666b74; }
   .master input { flex: 1; accent-color: var(--red); }
+  #status.ok { color: var(--ok); }
   #status { min-height: 1.2rem; margin-top: 0.8rem; color: var(--chrome-dim); font: 500 0.78rem 'JetBrains Mono', monospace; }
 
 </style>
 </head>
 <body>
 <header class="site-nav">
-  <a class="brand" href="/">STEMLINE 101</a>
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="30" y1="110" x2="190" y2="110"><stop offset="0%" stop-color="#FFB020"/><stop offset="100%" stop-color="#3CFDE0"/></linearGradient></defs><circle cx="110" cy="110" r="98" fill="#0E1013"/><circle cx="110" cy="110" r="98" fill="none" stroke="#3ab6ff" stroke-width="4" opacity="0.6"/><g stroke="url(#wg)" stroke-width="10" stroke-linecap="round" fill="none"><line x1="40" y1="110" x2="40" y2="110"/><line x1="60" y1="90" x2="60" y2="130"/><line x1="80" y1="65" x2="80" y2="155"/><line x1="100" y1="100" x2="100" y2="120"/><line x1="120" y1="45" x2="120" y2="175"/><line x1="140" y1="80" x2="140" y2="140"/><line x1="160" y1="95" x2="160" y2="125"/><line x1="180" y1="105" x2="180" y2="115"/></g></svg><span>STEMLINE 101</span></a>
   <nav>
     <a href="/">Mixer</a>
     <a href="/decks" class="here">Decks</a>
@@ -258,7 +263,7 @@
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var statusEl = $('#status');
-  function setStatus(t) { statusEl.textContent = t || ''; }
+  function setStatus(t) { statusEl.textContent = t || ''; statusEl.classList.remove('ok'); }
 
   var ctx = null, master = null;
   function ensureCtx() {
@@ -655,7 +660,7 @@
   /* ---------- upload + split ---------- */
   var drop = $('#drop'), fileIn = $('#file'), dropMsg = $('#dropMsg'), busy = false;
   var IDLE_MSG = dropMsg.innerHTML;
-  function setDrop(html, on) { dropMsg.innerHTML = html; drop.classList.toggle('busy', !!on); }
+  function setDrop(html, on) { dropMsg.innerHTML = html; drop.classList.toggle('busy', !!on); drop.classList.remove('done'); }
   drop.addEventListener('click', function () { if (!busy) fileIn.click(); });
   drop.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !busy) { e.preventDefault(); fileIn.click(); } });
   ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); if (!busy) drop.classList.add('over'); }); });
@@ -666,7 +671,7 @@
   async function startSplit(file) {
     if (!token) { setStatus('Log in on the main page first, then come back to split a song.'); return; }
     if (!/\.(mp3|wav)$/i.test(file.name) && !/audio\//.test(file.type || '')) { setStatus('Please choose an MP3 or WAV file.'); return; }
-    busy = true; var t0 = Date.now(), timer = null;
+    busy = true; var t0 = Date.now(), timer = null, ok = false;
     try {
       setDrop('STEP 1 OF 3: UPLOADING <span>' + file.name.replace(/[<>&]/g, '') + '</span>', true);
       var fd = new FormData();
@@ -695,11 +700,14 @@
       var target = !A.duration ? A : !B.duration ? B : (A.playing && !B.playing ? B : (B.playing && !A.playing ? A : B));
       await target.load(row);
       setStatus(row.track_name + ' is split, saved to your library and on deck ' + target.side + '.');
+      ok = true; statusEl.classList.add('ok');
     } catch (e) {
       setStatus(e.message || 'Something went wrong.');
     } finally {
       if (timer) clearInterval(timer);
-      busy = false; setDrop(IDLE_MSG, false);
+      busy = false;
+      if (ok) { setDrop('DONE <span>4 stems ready and loaded</span>', false); drop.classList.add('done'); setTimeout(function () { if (!busy) setDrop(IDLE_MSG, false); }, 6000); }
+      else setDrop(IDLE_MSG, false);
     }
   }
 
