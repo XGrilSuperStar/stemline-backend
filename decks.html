@@ -195,6 +195,10 @@
     border: 1px solid #7d828b;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.25);
   }
+  .fhead { display: flex; align-items: center; gap: 8px; padding: 0.45rem 10px; cursor: pointer; background: #111216; border-bottom: 1px solid #1c1d21; font: 800 0.72rem 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+  .fhead .ct { color: var(--chrome-dim); font-weight: 500; margin-left: auto; }
+  .fbody.closed { display: none; }
+  .strip .mute.save { border-color: #1e7f72; color: #0a6b5e; }
 </style>
 </head>
 <body>
@@ -414,7 +418,7 @@
     d.angle = 0;
     d.name = '';
     d.synced = false;
-    d.vol = {}; d.muted = {}; d.solo = {};
+    d.vol = {}; d.muted = {}; d.solo = {}; d.chanRow = {};
     d.xf = null;               // crossfader gain
     d.stemGain = {};
 
@@ -425,12 +429,25 @@
       strip.className = 'strip'; strip.dataset.s = s;
       strip.innerHTML = '<div class="led"></div><div class="nm">' + LABEL[s] + '</div>' +
         '<div class="fw"><input class="sf" type="range" min="0" max="100" value="80" aria-label="' + LABEL[s] + ' volume"><div class="meter"></div></div>' +
-        '<button class="mute" type="button">MUTE</button><button class="mute solo" type="button">SOLO</button>';
+        '<button class="mute" type="button">MUTE</button><button class="mute solo" type="button">SOLO</button><button class="mute save" type="button" title="Save this stem to your Library">SAVE</button>';
       stemsEl.appendChild(strip);
       var mt = $('.meter', strip); for (var m = 0; m < 12; m++) mt.appendChild(document.createElement('i'));
       $('input', strip).addEventListener('input', function (e) { d.vol[s] = e.target.value / 100; d.applyGains(); });
       $('.mute', strip).addEventListener('click', function (e) {
         d.muted[s] = !d.muted[s]; e.currentTarget.classList.toggle('on', d.muted[s]); d.applyGains();
+      });
+      $('.save', strip).addEventListener('click', async function (e) {
+        var btn = e.currentTarget;
+        if (!token) { setStatus('Log in to save stems.'); return; }
+        if (!(s in d.chanRow)) { setStatus('Load a split song on this deck first.'); return; }
+        if (!d.chanRow[s]) { setStatus('That stem is already saved in your Library.'); return; }
+        btn.disabled = true; btn.textContent = '...';
+        try {
+          var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(d.chanRow[s]) + '/save-instrument/' + s + '?token=' + encodeURIComponent(token), { method: 'POST' });
+          if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.detail || 'Could not save.'); }
+          btn.textContent = 'SAVED'; setStatus('Saved ' + LABEL[s] + ' to your Library.'); loadLibrary();
+        } catch (err) { btn.textContent = 'FAILED'; setStatus(err.message || 'Could not save.'); }
+        setTimeout(function () { btn.textContent = 'SAVE'; btn.disabled = false; }, 1600);
       });
       $('.solo', strip).addEventListener('click', function (e) {
         d.solo[s] = !d.solo[s]; e.currentTarget.classList.toggle('on', d.solo[s]); d.applyGains();
@@ -569,6 +586,7 @@
     var d = this;
     ensureCtx();
     d.pause(); d.pos = 0; d.cue = 0; d.bufs = {}; d.peaks = null; d.duration = 0;
+    d.chanRow = { vocals: row.id, drums: row.id, bass: row.id, other: row.id };
     $('[data-song]', d.el).textContent = 'Loading…';
     setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
     try {
@@ -592,6 +610,25 @@
       $('[data-song]', d.el).textContent = 'Empty';
       setStatus('Could not load that song. ' + (e.message || ''));
     }
+  };
+
+  Deck.prototype.loadStem = async function (row) {
+    var d = this; ensureCtx();
+    var inst = row.instrument, ch = inst === 'guitar' ? 'guitar' : (['vocals', 'drums', 'bass'].indexOf(inst) >= 0 ? inst : 'other');
+    setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
+    try {
+      var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(row.id) + '/download/' + inst + '?bpm=' + BASE_BPM + '&token=' + encodeURIComponent(token));
+      if (!res.ok) throw new Error('Could not load that stem.');
+      var buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      var was = d.playing; if (was) d.pause();
+      d.bufs[ch] = buf; d.chanRow[ch === 'guitar' ? 'other' : ch] = null;
+      d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (k) { return d.bufs[k].duration; }));
+      d.peaks = buildPeaks(d);
+      if (!d.name) { d.name = row.track_name; $('[data-song]', d.el).textContent = d.name; }
+      STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = (d.bufs[s] || (s === 'other' && d.bufs.guitar)) ? 1 : 0.4; });
+      setStatus(row.track_name + ' is on the ' + ch.toUpperCase() + ' channel of deck ' + d.side + '.');
+      if (was) d.play();
+    } catch (e) { setStatus(e.message || 'Could not load that stem.'); }
   };
 
   function buildPeaks(d) {
@@ -756,30 +793,44 @@
   /* ---------- library ---------- */
   var rows = [];
   var listEl = $('#list');
+  var FOLDERS = [['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
+  var folderOpen = {};
+  function folderOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
+  function mk(txt, cls, fn, title) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (cls) b.className = cls; if (title) b.title = title; b.onclick = fn; return b; }
+  function addRow(body, r, isSong) {
+    var row = document.createElement('div'); row.className = 'row';
+    var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Song ' + r.id);
+    row.appendChild(t);
+    row.appendChild(mk('LOAD A', '', function () { isSong ? A.load(r) : A.loadStem(r); }));
+    row.appendChild(mk('LOAD B', '', function () { isSong ? B.load(r) : B.loadStem(r); }));
+    row.appendChild(mk('DOWNLOAD', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }, isSong ? 'Download all stems (zip)' : 'Download this stem'));
+    row.appendChild(mk('DELETE', 'del', async function () {
+      if (!confirm('Delete "' + (r.track_name || 'this item') + '"? This cannot be undone.')) return;
+      try {
+        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+        rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'item') + '.');
+      } catch (err) { setStatus('Could not delete. Try again.'); }
+    }, 'Delete'));
+    body.appendChild(row);
+  }
   function renderList() {
     var q = ($('#q').value || '').toLowerCase().trim();
     listEl.innerHTML = '';
-    var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
     if (!token) { listEl.innerHTML = '<div class="empty">Your songs appear here once you are logged in.</div>'; return; }
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Drop a song in the box to split your first one.') + '</div>'; return; }
-    shown.forEach(function (r) {
-      var row = document.createElement('div'); row.className = 'row';
-      var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Song ' + r.id);
-      var a = document.createElement('button'); a.type = 'button'; a.textContent = 'LOAD A';
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'LOAD B';
-      a.onclick = function () { A.load(r); }; b.onclick = function () { B.load(r); };
-      var dl = document.createElement('button'); dl.type = 'button'; dl.textContent = 'DOWNLOAD'; dl.title = 'Download all stems';
-      dl.onclick = function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); };
-      var del = document.createElement('button'); del.type = 'button'; del.textContent = 'DELETE'; del.className = 'del'; del.title = 'Delete this song and its stems';
-      del.onclick = async function () {
-        if (!confirm('Delete "' + (r.track_name || 'this song') + '" and its stems? This cannot be undone.')) return;
-        try {
-          var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
-          if (!res.ok) throw new Error('Delete failed');
-          rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'song') + '.');
-        } catch (err) { setStatus('Could not delete. Try again.'); }
-      };
-      row.appendChild(t); row.appendChild(a); row.appendChild(b); row.appendChild(dl); row.appendChild(del); listEl.appendChild(row);
+    var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'Nothing here yet. Drop a song in the box to split it, then hit SAVE under a stem to keep it in its folder.') + '</div>'; return; }
+    var groups = FOLDERS.map(function (f) { return { key: f[0], label: f[1], color: f[2], dflt: true, items: shown.filter(function (r) { return r.instrument && folderOf(r) === f[0]; }) }; });
+    groups.push({ key: 'songs', label: 'SPLIT SONGS (all 4 stems)', color: '#E7A33E', dflt: false, items: shown.filter(function (r) { return !r.instrument; }), song: true });
+    groups.forEach(function (g) {
+      if (!g.items.length) return;
+      var open = g.key in folderOpen ? folderOpen[g.key] : (q ? true : g.dflt);
+      var head = document.createElement('div'); head.className = 'fhead'; head.style.color = g.color;
+      head.innerHTML = '<span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span><span>' + g.label + '</span><span class="ct">' + g.items.length + '</span>';
+      var body = document.createElement('div'); body.className = 'fbody' + (open ? '' : ' closed');
+      head.onclick = function () { folderOpen[g.key] = !open; renderList(); };
+      listEl.appendChild(head); listEl.appendChild(body);
+      g.items.forEach(function (r) { addRow(body, r, !!g.song); });
     });
   }
   $('#q').addEventListener('input', renderList);
@@ -790,7 +841,7 @@
       if (!r.ok) throw new Error('Could not load your songs.');
       var all = await r.json();
       // whole splits only (a row with no single instrument holds all four stems)
-      rows = all.filter(function (s) { return !s.instrument; }).sort(function (x, y) { return (y.id || 0) - (x.id || 0); });
+      rows = all.slice().sort(function (x, y) { return (y.id || 0) - (x.id || 0); });
       renderList();
     } catch (e) { setStatus(e.message); }
   }
