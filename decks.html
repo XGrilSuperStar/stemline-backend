@@ -88,6 +88,12 @@
   #wave { height: 170px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: #ff6a76; letter-spacing: 0.08em; }
+  .drop { border: 2px dashed rgba(255,45,61,0.7); border-radius: 12px; background: #120a0c; color: #ff8a93; text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
+  .drop:hover, .drop.over { background: #2a0e12; border-color: #ff2d3d; box-shadow: 0 0 18px rgba(255,45,61,0.35); }
+  .drop.busy { cursor: progress; border-style: solid; }
+  #dropMsg { font: 800 0.8rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
+  #dropMsg span { display: block; margin-top: 2px; font-weight: 500; font-size: 0.68rem; color: var(--chrome-dim); letter-spacing: 0.02em; }
+  #dropNote { margin-top: 4px; font: 500 0.68rem 'Inter', sans-serif; color: var(--chrome-dim); }
   .lib { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: 0 0 0 3px #e2e4e8; display: flex; flex-direction: column; min-height: 0; }
   .lib-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #25272c; }
   .lib-top b { font: 800 0.8rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.08em; color: var(--red); text-transform: uppercase; }
@@ -128,7 +134,7 @@
 </header>
 
 <main>
-  <p class="hint">Split songs at home, save them, then load two onto A and B. Every stem has its own fader. Both decks start at 120 BPM.</p>
+  <p class="hint"><b>How it works:</b> 1) Drop an MP3 or WAV in the box under the screen. It splits into four stems (a few minutes) and lands on an empty deck. 2) Or pick a song you already split with LOAD A / LOAD B. 3) Press PLAY on both decks, balance with the crossfader, and use each stem fader to mix parts from different songs. Both decks start at 120 BPM; SYNC matches the other deck.</p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -150,6 +156,11 @@
         <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
         <canvas id="wave" width="1200" height="340"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
+      </div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a song here to split it">
+        <input type="file" id="file" accept="audio/*,.mp3,.wav" hidden>
+        <div id="dropMsg">&#8679; DROP A SONG HERE TO SPLIT IT <span>or click to browse (MP3 or WAV)</span></div>
+        <div id="dropNote">Free plan: 5 splits a month. Splitting takes a few minutes.</div>
       </div>
       <div class="lib">
         <div class="lib-top"><b>Library</b><input id="q" type="search" placeholder="Search your songs"></div>
@@ -195,6 +206,7 @@
   'use strict';
   var BASE_BPM = 120;
   var STEMS = ['vocals', 'drums', 'bass', 'other'];
+  var SOURCES = ['vocals', 'drums', 'bass', 'other', 'guitar'];   // guitar only exists in older 6-stem splits; it rides the instruments fader
   var LABEL = { vocals: 'VOCALS', drums: 'DRUMS', bass: 'BASS', other: 'INSTR.' };
   var COLOR = { vocals: '#ff5540', drums: '#ffa022', bass: '#2fe08a', other: '#3ab6ff' };
   var token = null;
@@ -265,6 +277,7 @@
     d.xf = ctx.createGain();
     d.xf.connect(master);
     STEMS.forEach(function (s) { var g = ctx.createGain(); g.connect(d.xf); d.stemGain[s] = g; });
+    d.stemGain.guitar = d.stemGain.other;
     d.applyGains(); applyCrossfader();
   };
   Deck.prototype.applyGains = function () {
@@ -273,7 +286,7 @@
       var live = !d.muted[s] && d.vol[s] > 0.02;
       d.stemGain[s].gain.setTargetAtTime(d.muted[s] ? 0 : d.vol[s], ctx.currentTime, 0.015);
       var strip = $('.strip[data-s="' + s + '"]', d.el);
-      strip.classList.toggle('live', live && d.playing && !!d.bufs[s]);
+      strip.classList.toggle('live', live && d.playing && !!(d.bufs[s] || (s === 'other' && d.bufs.guitar)));
     });
   };
   Deck.prototype.curRate = function () { return Math.max(0.25, this.rate + this.bend); };
@@ -287,7 +300,7 @@
     var d = this; d.nodes();
     d.stopSources();
     d.startCtx = ctx.currentTime + 0.03; d.startPos = at;
-    STEMS.forEach(function (s) {
+    SOURCES.forEach(function (s) {
       var b = d.bufs[s]; if (!b) return;
       var src = ctx.createBufferSource();
       src.buffer = b; src.playbackRate.value = d.curRate();
@@ -368,7 +381,7 @@
     $('[data-song]', d.el).textContent = 'Loading…';
     setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
     try {
-      var got = await Promise.all(STEMS.map(async function (s) {
+      var got = await Promise.all(SOURCES.map(async function (s) {
         var url = '/api/v1/my-stems/' + encodeURIComponent(row.id) + '/download/' + s +
           '?bpm=' + BASE_BPM + '&token=' + encodeURIComponent(token);
         var res = await fetch(url);
@@ -376,14 +389,14 @@
         return ctx.decodeAudioData(await res.arrayBuffer());
       }));
       var any = false;
-      STEMS.forEach(function (s, i) { if (got[i]) { d.bufs[s] = got[i]; any = true; } });
+      SOURCES.forEach(function (s, i) { if (got[i]) { d.bufs[s] = got[i]; any = true; } });
       if (!any) throw new Error('That song has no stems to load.');
       d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (s) { return d.bufs[s].duration; }));
       d.name = row.track_name;
       d.peaks = buildPeaks(d);
       $('[data-song]', d.el).textContent = d.name;
       setStatus(d.name + ' is on deck ' + d.side + '.');
-      STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = d.bufs[s] ? 1 : 0.4; });
+      STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = (d.bufs[s] || (s === 'other' && d.bufs.guitar)) ? 1 : 0.4; });
     } catch (e) {
       $('[data-song]', d.el).textContent = 'Empty';
       setStatus('Could not load that song. ' + (e.message || ''));
@@ -393,7 +406,7 @@
   function buildPeaks(d) {
     var N = Math.ceil(d.duration * 50);     // 50 peaks per second
     var out = new Float32Array(N);
-    STEMS.forEach(function (s) {
+    SOURCES.forEach(function (s) {
       var b = d.bufs[s]; if (!b) return;
       var ch = b.getChannelData(0), per = b.sampleRate / 50;
       for (var i = 0; i < N; i++) {
@@ -578,6 +591,57 @@
       rows = all.filter(function (s) { return !s.instrument; }).sort(function (x, y) { return (y.id || 0) - (x.id || 0); });
       renderList();
     } catch (e) { setStatus(e.message); }
+  }
+
+  /* ---------- upload + split ---------- */
+  var drop = $('#drop'), fileIn = $('#file'), dropMsg = $('#dropMsg'), busy = false;
+  var IDLE_MSG = dropMsg.innerHTML;
+  function setDrop(html, on) { dropMsg.innerHTML = html; drop.classList.toggle('busy', !!on); }
+  drop.addEventListener('click', function () { if (!busy) fileIn.click(); });
+  drop.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !busy) { e.preventDefault(); fileIn.click(); } });
+  ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); if (!busy) drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !busy) startSplit(f); });
+  fileIn.addEventListener('change', function () { var f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f && !busy) startSplit(f); });
+
+  async function startSplit(file) {
+    if (!token) { setStatus('Log in on the main page first, then come back to split a song.'); return; }
+    if (!/\.(mp3|wav)$/i.test(file.name) && !/audio\//.test(file.type || '')) { setStatus('Please choose an MP3 or WAV file.'); return; }
+    busy = true; var t0 = Date.now(), timer = null;
+    try {
+      setDrop('STEP 1 OF 3: UPLOADING <span>' + file.name.replace(/[<>&]/g, '') + '</span>', true);
+      var fd = new FormData();
+      fd.append('file', file); fd.append('client_size', String(file.size)); fd.append('stems', '4');
+      var res = await fetch('/api/v1/split?token=' + encodeURIComponent(token), { method: 'POST', body: fd });
+      var kick = await res.json();
+      if (!res.ok) throw new Error(kick.detail || 'Upload failed.');
+      var split0 = Date.now();
+      timer = setInterval(function () {
+        var s = Math.floor((Date.now() - split0) / 1000);
+        setDrop('STEP 2 OF 3: SPLITTING INTO 4 STEMS <span>' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' elapsed. Usually a few minutes. You can keep mixing.</span>', true);
+      }, 1000);
+      var data;
+      for (;;) {
+        await new Promise(function (r) { setTimeout(r, 3000); });
+        var pr = await fetch('/api/v1/split/status/' + kick.stem_id + '?token=' + encodeURIComponent(token));
+        if (!pr.ok) { if (pr.status === 401) throw new Error('Your session expired. Log in again on the main page.'); continue; }
+        data = await pr.json();
+        if (data.status === 'done') break;
+        if (data.status === 'error') throw new Error(data.error || 'The split failed.');
+      }
+      clearInterval(timer); timer = null;
+      setDrop('STEP 3 OF 3: LOADING ONTO A DECK <span>almost there</span>', true);
+      await loadLibrary();
+      var row = rows.filter(function (r) { return r.id === kick.stem_id; })[0] || { id: kick.stem_id, track_name: data.track_name || file.name };
+      var target = !A.duration ? A : !B.duration ? B : (A.playing && !B.playing ? B : (B.playing && !A.playing ? A : B));
+      await target.load(row);
+      setStatus(row.track_name + ' is split, saved to your library and on deck ' + target.side + '.');
+    } catch (e) {
+      setStatus(e.message || 'Something went wrong.');
+    } finally {
+      if (timer) clearInterval(timer);
+      busy = false; setDrop(IDLE_MSG, false);
+    }
   }
 
   /* ---------- keep the controller one wide rectangle on any screen ---------- */
