@@ -201,6 +201,10 @@ async def hum_to_notes_old_address():
 async def sampler_page():
     return FileResponse("sampler.html", media_type="text/html")
 
+@router.get("/decks", response_class=HTMLResponse)
+async def decks_page():
+    return FileResponse("decks.html", media_type="text/html")
+
 @router.get("/notation-viewer", response_class=HTMLResponse)
 async def notation_viewer():
     if not NOTATION_ENABLED:
