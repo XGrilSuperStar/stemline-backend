@@ -5,7 +5,7 @@ const STEM_SAMPLES = {};
   const DUR_S = 6.0;
   const N = Math.round(SR * DUR_S);
   try {
-    ['vocals', 'drums', 'bass', 'guitar', 'other'].forEach(name => {
+    ['vocals', 'drums', 'bass', 'other'].forEach(name => {
       STEM_SAMPLES[name] = new Float32Array(N);
     });
     STEM_SAMPLES._sr = SR;
@@ -29,21 +29,21 @@ let isPlaying = false;
 let rafId = null;
 const BASE_BPM = 120;
 let tempoRatio = 1;
-let stemAutoStretch = { vocals: 1, drums: 1, bass: 1, guitar: 1, other: 1 };
+let stemAutoStretch = { vocals: 1, drums: 1, bass: 1, other: 1 };
 let masterVolPct = 80;
 let keySemitones = 0;
 let keyLockOn = true;
 
 let masterOffset = 0;
 let playStartCtxTime = 0;
-const stemNudge = { vocals: 0, drums: 0, bass: 0, guitar: 0, other: 0 };
+const stemNudge = { vocals: 0, drums: 0, bass: 0, other: 0 };
 const LOOP_DUR = 6.0;
 // New: per-stem SAMPLE-mode toggle state, driven by the visible SAMPLE
 // button on each waveform row. When true for a stem, a plain (non-shift)
 // click-drag on that row chops a sample region instead of nudging the
 // stem's timing — Shift+drag still works as a shortcut regardless of
 // this toggle.
-const sampleModeByStem = { vocals: false, drums: false, bass: false, guitar: false, other: false };
+const sampleModeByStem = { vocals: false, drums: false, bass: false, other: false };
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function keyLabel(semis) {
   const idx = ((Math.round(semis) % 12) + 12) % 12;
@@ -643,7 +643,7 @@ window.__loadBackendStemToChannel = loadBackendStemToChannel;
     demoBusy = true;
     window.__skipResumeWait = true;
     try {
-      const chans = ['vocals', 'drums', 'bass', 'guitar', 'other'];
+      const chans = ['vocals', 'drums', 'bass', 'other'];
       for (let attempt = 0; attempt < 3 && !demoLoaded; attempt++) {
         if (hasRealSong()) return false;
         try {
@@ -829,7 +829,7 @@ function updateNudgeReadout(row, nudgeSec) {
   const label = row.querySelector('.wave-row-label');
   if (!label) return;
   const stem = row.dataset.stem;
-  const stemName = { vocals: 'VOCALS', drums: 'DRUMS', bass: 'BASS', guitar: 'GUITAR', other: 'OTHER' }[stem] || stem.toUpperCase();
+  const stemName = { vocals: 'VOCALS', drums: 'DRUMS', bass: 'BASS', other: 'INSTRUMENTS' }[stem] || stem.toUpperCase();
   if (Math.abs(nudgeSec) < 0.005) {
     label.textContent = stemName;
   } else {
@@ -950,7 +950,7 @@ function setupFader(slotEl, capEl, { initial, onChange }) {
   return { set: apply, get: () => pct };
 }
 
-const WAVE_COLORS = { vocals: '#ff5540', drums: '#ffa022', bass: '#2fe08a', guitar: '#9b6dff', other: '#3ab6ff' };
+const WAVE_COLORS = { vocals: '#ff5540', drums: '#ffa022', bass: '#2fe08a', other: '#3ab6ff' };
 
 function drawWaveformFromSamples(canvas, data, color) {
   const dpr = window.devicePixelRatio || 1;
@@ -1014,7 +1014,7 @@ function renderStemWaveforms() {
   });
 }
 
-const stemMarkers = { vocals: [], drums: [], bass: [], guitar: [], other: [] };
+const stemMarkers = { vocals: [], drums: [], bass: [], other: [] };
 let markerIdCounter = 0;
 
 function formatMarkerTime(t) {
@@ -1130,7 +1130,7 @@ function renderAllStemMarkers() {
   Object.keys(stemMarkers).forEach(renderStemMarkers);
 }
 
-const stemSampleRegions = { vocals: [], drums: [], bass: [], guitar: [], other: [] };
+const stemSampleRegions = { vocals: [], drums: [], bass: [], other: [] };
 let sampleRegionIdCounter = 0;
 let selectedSampleRegion = null;
 
@@ -1636,8 +1636,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { key: 'vocals', label: 'VOCALS',    accent: '#ff5540' },
     { key: 'drums',  label: 'DRUMS',     accent: '#ffa022' },
     { key: 'bass',   label: 'BASS',      accent: '#2fe08a' },
-    { key: 'guitar', label: 'GUITAR',    accent: '#9b6dff' },
-    { key: 'other',  label: 'OTHER',     accent: '#3ab6ff' }
+    { key: 'other',  label: 'INSTRUMENTS',     accent: '#3ab6ff' }
   ];
   let groupIdx = 0;
   let searchTerm = '';

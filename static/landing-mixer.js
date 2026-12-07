@@ -559,14 +559,13 @@
     return div.innerHTML;
   }
 
-  const CHANNEL_LIST = ['vocals', 'drums', 'bass', 'guitar', 'other'];
+  const CHANNEL_LIST = ['vocals', 'drums', 'bass', 'other'];
   const channelAssignments = {};
   const STEM_ROW_META = {
     vocals: { label: 'VOCALS', accent: '#ff5540' },
     drums:  { label: 'DRUMS',  accent: '#ffa022' },
     bass:   { label: 'BASS',   accent: '#2fe08a' },
-    guitar: { label: 'GUITAR', accent: '#9b6dff' },
-    other:  { label: 'OTHER',  accent: '#3ab6ff' }
+    other:  { label: 'INSTRUMENTS',  accent: '#3ab6ff' }
   };
 
   window.__refreshMyStems = () => loadScreenStems();
@@ -1117,7 +1116,7 @@
   });
 
   (function initMixerConsole() {
-    const STEM_TYPES = ['vocals', 'drums', 'bass', 'guitar', 'other'];
+    const STEM_TYPES = ['vocals', 'drums', 'bass', 'other'];
     const lib = {};
     STEM_TYPES.forEach(t => lib[t] = { items: [], filtered: [], selected: 0, loaded: null, query: '' });
 

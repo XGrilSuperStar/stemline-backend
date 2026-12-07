@@ -69,7 +69,7 @@ def root():
 def reset_password_page():
     return serve_landing_page()
 
-DEMO_STEMS = {"vocals", "drums", "bass", "guitar", "other"}
+DEMO_STEMS = {"vocals", "drums", "bass", "other"}
 
 @router.get("/demo/{stem}.mp3")
 def demo_stem(stem: str):

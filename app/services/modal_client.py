@@ -56,5 +56,5 @@ def _run_modal_separation(file_path: str, output_dir: str, request_id: str):
         z.extractall(track_dir)
     got = sorted(os.listdir(track_dir))
     logger.info(f"[job {request_id}] Modal stems received: {got}")
-    if len(got) < 6:
+    if len(got) < 4:
         raise Exception(f"Modal returned only {len(got)} stems: {got}")
