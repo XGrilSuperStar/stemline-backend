@@ -66,7 +66,7 @@ def run_demucs(audio: bytes) -> dict:
     t = time.time()
     demucs_out = os.path.join(work, "demucs")
     subprocess.run(
-        ["demucs", "-n", "htdemucs", "-d", "cuda", "--shifts", "1", "--overlap", "0.5",
+        ["demucs", "-n", "htdemucs", "-d", "cuda", "--shifts", "2", "--overlap", "0.5",
          "--mp3", "--mp3-bitrate", "192", "-o", demucs_out, src],
         check=True,
     )
