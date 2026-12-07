@@ -826,6 +826,7 @@
   <input id="authEmail" type="email" placeholder="Email" autocomplete="email" required>
   <input id="authUser" type="text" placeholder="Username" autocomplete="username" style="display:none">
   <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" required>
+  <label id="authTermsWrap" style="display:none;gap:.5rem;margin-top:.5rem;font-size:.72rem;color:#aab;line-height:1.4;cursor:pointer"><input type="checkbox" id="authTerms" style="margin-top:.15rem"><span>I agree to the <a href="/terms" target="_blank" style="color:#E7A33E">Terms of Service</a> and confirm I have the rights to any content I upload.</span></label>
   <button class="go" id="authGo" type="submit">Log in</button>
   <div id="authMsg"></div>
   <div class="alt"><a id="authSwap">Need an account? Sign up</a><a id="authForgot">Forgot password?</a></div>
@@ -843,6 +844,7 @@
     title.textContent = s ? 'SIGN UP' : 'LOG IN';
     go.textContent = s ? 'Create account' : 'Log in';
     us.style.display = s ? '' : 'none'; us.required = s;
+    document.getElementById('authTermsWrap').style.display = s ? 'flex' : 'none';
     pw.autocomplete = s ? 'new-password' : 'current-password';
     swap.textContent = s ? 'Have an account? Log in' : 'Need an account? Sign up';
   }
@@ -870,7 +872,9 @@
     } catch (e) { msg.style.color = '#ff7a6b'; msg.textContent = 'Could not send. Try again.'; }
   };
   document.getElementById('authBox').addEventListener('submit', async function (ev) {
-    ev.preventDefault(); msg.style.color = '#ff7a6b'; msg.textContent = ''; go.disabled = true;
+    ev.preventDefault(); msg.style.color = '#ff7a6b'; msg.textContent = '';
+    if (mode === 'signup' && !document.getElementById('authTerms').checked) { msg.textContent = 'Please agree to the Terms to sign up.'; return; }
+    go.disabled = true;
     try {
       var body = mode === 'signup' ? { email: em.value, username: us.value, password: pw.value } : { email: em.value, password: pw.value };
       var r = await fetch('/api/v1/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
