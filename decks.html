@@ -92,6 +92,12 @@
   .strip .led { width: 10px; height: 10px; border-radius: 50%; background: #b9bdc5; }
   .strip.live .led { background: var(--red); box-shadow: 0 0 8px var(--red); }
   .strip input[type=range] { writing-mode: vertical-lr; direction: rtl; height: 150px; width: 28px; accent-color: var(--red); }
+  .fw { display: flex; gap: 7px; align-items: stretch; }
+  .meter { display: flex; flex-direction: column-reverse; justify-content: space-between; height: 150px; padding: 2px 0; }
+  .meter i { display: block; width: 10px; height: 9px; border-radius: 2px; background: #c3c6cd; box-shadow: inset 0 1px 1px rgba(0,0,0,0.25); }
+  .meter i:nth-child(-n+7).on { background: #2fe08a; box-shadow: 0 0 6px #2fe08a; }
+  .meter i:nth-child(n+8):nth-child(-n+10).on { background: #ffc21a; box-shadow: 0 0 6px #ffc21a; }
+  .meter i:nth-child(n+11).on { background: #ff2d3d; box-shadow: 0 0 7px #ff2d3d; }
   .strip .mute { font: 700 0.65rem 'JetBrains Mono', monospace; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #b9bdc5; background: #fff; cursor: pointer; color: var(--ink); }
   .strip .mute.on { background: var(--red); border-color: var(--red); color: #fff; }
 
@@ -291,9 +297,10 @@
       var strip = document.createElement('div');
       strip.className = 'strip'; strip.dataset.s = s;
       strip.innerHTML = '<div class="led"></div><div class="nm">' + LABEL[s] + '</div>' +
-        '<input type="range" min="0" max="100" value="80" aria-label="' + LABEL[s] + ' volume">' +
+        '<div class="fw"><input type="range" min="0" max="100" value="80" aria-label="' + LABEL[s] + ' volume"><div class="meter"></div></div>' +
         '<button class="mute" type="button">MUTE</button>';
       stemsEl.appendChild(strip);
+      var mt = $('.meter', strip); for (var m = 0; m < 12; m++) mt.appendChild(document.createElement('i'));
       $('input', strip).addEventListener('input', function (e) { d.vol[s] = e.target.value / 100; d.applyGains(); });
       $('.mute', strip).addEventListener('click', function (e) {
         d.muted[s] = !d.muted[s]; e.currentTarget.classList.toggle('on', d.muted[s]); d.applyGains();
@@ -305,6 +312,8 @@
     $('[data-sync]', el).addEventListener('click', function () { d.doSync(); });
     $('[data-tempo]', el).addEventListener('input', function (e) { d.setBpm(Number(e.target.value)); d.setSync(false); });
 
+    d.meters = {};
+    STEMS.forEach(function (s) { d.meters[s] = Array.prototype.slice.call($('.strip[data-s="' + s + '"] .meter', el).children); });
     d.wheel = $('[data-wheel]', el);
     d.bindWheel();
   }
@@ -316,6 +325,8 @@
     d.xf.connect(master);
     STEMS.forEach(function (s) { var g = ctx.createGain(); g.connect(d.xf); d.stemGain[s] = g; });
     d.stemGain.guitar = d.stemGain.other;
+    d.an = {}; d.lv = {}; d.tb = new Float32Array(512);
+    STEMS.forEach(function (s) { var an = ctx.createAnalyser(); an.fftSize = 512; d.stemGain[s].connect(an); d.an[s] = an; d.lv[s] = 0; });
     d.applyGains(); applyCrossfader();
   };
   Deck.prototype.applyGains = function () {
@@ -325,6 +336,16 @@
       d.stemGain[s].gain.setTargetAtTime(d.muted[s] ? 0 : d.vol[s], ctx.currentTime, 0.015);
       var strip = $('.strip[data-s="' + s + '"]', d.el);
       strip.classList.toggle('live', live && d.playing && !!(d.bufs[s] || (s === 'other' && d.bufs.guitar)));
+    });
+  };
+  Deck.prototype.updateMeters = function () {
+    var d = this; if (!d.an) return;
+    STEMS.forEach(function (s) {
+      var peak = 0;
+      if (d.playing) { d.an[s].getFloatTimeDomainData(d.tb); for (var i = 0; i < d.tb.length; i++) { var v = Math.abs(d.tb[i]); if (v > peak) peak = v; } }
+      d.lv[s] = Math.max(Math.min(1, peak * 1.7), d.lv[s] * 0.86);
+      var lit = Math.round(d.lv[s] * 12), dots = d.meters[s];
+      for (var k = 0; k < 12; k++) { var on = k < lit; if (dots[k]._on !== on) { dots[k]._on = on; dots[k].classList.toggle('on', on); } }
     });
   };
   Deck.prototype.curRate = function () { return Math.max(0.25, this.rate + this.bend); };
@@ -713,7 +734,7 @@
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     [A, B].forEach(function (d) {
       if (d.playing && d.position() >= d.duration - 0.02) d.pause();
-      d.drawWheel(dt);
+      d.drawWheel(dt); d.updateMeters();
     });
     $('#rA').textContent = 'A ' + fmt(A.position());
     $('#rB').textContent = 'B ' + fmt(B.position());
