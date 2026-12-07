@@ -108,8 +108,8 @@
   #wave { height: 170px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: #ff6a76; letter-spacing: 0.08em; }
-  .drop { border: 2px dashed rgba(255,45,61,0.7); border-radius: 12px; background: #120a0c; color: #ff8a93; text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
-  .drop:hover, .drop.over { background: #2a0e12; border-color: #ff2d3d; box-shadow: 0 0 18px rgba(255,45,61,0.35); }
+  .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #ffb3b9; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
+  .drop:hover, .drop.over { background: linear-gradient(180deg,#5a1a21,#3a1015); border-color: #ff6b76; color: #fff; box-shadow: 0 0 30px rgba(255,45,61,0.8), inset 0 0 24px rgba(255,45,61,0.3); }
   .drop.busy { cursor: progress; border-style: solid; }
   #dropMsg { font: 800 0.8rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; }
   #dropMsg span { display: block; margin-top: 2px; font-weight: 500; font-size: 0.68rem; color: var(--chrome-dim); letter-spacing: 0.02em; }
