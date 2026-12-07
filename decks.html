@@ -171,6 +171,10 @@
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1970454477202193"
      crossorigin="anonymous"></script>
+<style>
+  #adSlot.ad-strip { box-sizing: border-box; width: 100%; max-width: 728px; height: 90px; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: #17171A; border-bottom: 1px solid rgba(216,220,226,0.14); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(216,220,226,0.35); }
+  @media (max-width: 760px) { #adSlot.ad-strip { max-width: 320px; height: 50px; } }
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -190,7 +194,7 @@
     <a href="#" id="authBtn" style="color:var(--amber)">Log in</a>
   </nav>
 </header>
-<div id="adTop" style="display:none;max-width:970px;margin:0.6rem auto;text-align:center;min-height:90px"></div>
+<div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main>
   <p class="hint"><b>How it works:</b> (<a href="#how-to-use" style="color:#E7A33E">full instructions below</a>) 0) Log in or sign up. 1) Drop an MP3 or WAV in the box under the screen. It splits into four stems (a few minutes) and lands on an empty deck. 2) Or pick a song you already split with LOAD A / LOAD B. 3) Press PLAY on both decks, balance with the crossfader, and use each stem fader to mix parts from different songs. Both decks start at 120 BPM; SYNC matches the other deck.</p>
@@ -903,14 +907,6 @@
 <script>
 (function () {
   var KEY = 'soundlounge101_token', mode = 'login';
-  var AD_SLOT = '';  // paste the ad unit ID from AdSense here to fill the top slot
-  var adShown = false;
-  function showTopAd() {
-    if (adShown || !AD_SLOT) return; adShown = true;
-    var box = document.getElementById('adTop'); box.style.display = '';
-    box.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1970454477202193" data-ad-slot="' + AD_SLOT + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-  }
   var back = document.getElementById('authBack'), title = document.getElementById('authTitle');
   var em = document.getElementById('authEmail'), us = document.getElementById('authUser'), pw = document.getElementById('authPass');
   var go = document.getElementById('authGo'), msg = document.getElementById('authMsg'), swap = document.getElementById('authSwap');
@@ -928,14 +924,13 @@
   window.openAuth = function (m) { setMode(m || 'login'); back.classList.add('on'); em.focus(); };
   function close() { back.classList.remove('on'); }
   function hasToken() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
-  if (!hasToken()) showTopAd();
   if (hasToken()) {
     btn.textContent = 'Log out';
     try {
       fetch('/api/v1/me?token=' + encodeURIComponent(localStorage.getItem(KEY))).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d) { try { localStorage.removeItem(KEY); } catch (e) {} btn.textContent = 'Log in'; return; }
         var t = document.getElementById('authTier');
-        if (d.show_ads !== false) showTopAd();
+        if (d.show_ads === false) { var ad = document.getElementById('adSlot'); if (ad) ad.style.display = 'none'; }
         t.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS';
         t.style.display = '';
         var n = document.getElementById('dropNote');
