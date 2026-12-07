@@ -175,6 +175,12 @@
   #adSlot.ad-strip { box-sizing: border-box; width: 100%; max-width: 728px; height: 90px; margin: 0 auto; display: flex; align-items: center; justify-content: center; background: #17171A; border-bottom: 1px solid rgba(216,220,226,0.14); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(216,220,226,0.35); }
   @media (max-width: 760px) { #adSlot.ad-strip { max-width: 320px; height: 50px; } }
 </style>
+<style>
+  .strip .mute.solo { margin-top: -2px; }
+  .strip .mute.solo.on { background: #E7A33E; border-color: #E7A33E; color: #111; }
+  .row button.del { border-color: #8a2a2a; background: #1a0a0a; color: #ff7a6b; }
+  .row button.del:hover { background: #8a2a2a; color: #fff; }
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -393,7 +399,7 @@
     d.angle = 0;
     d.name = '';
     d.synced = false;
-    d.vol = {}; d.muted = {};
+    d.vol = {}; d.muted = {}; d.solo = {};
     d.xf = null;               // crossfader gain
     d.stemGain = {};
 
@@ -404,12 +410,15 @@
       strip.className = 'strip'; strip.dataset.s = s;
       strip.innerHTML = '<div class="led"></div><div class="nm">' + LABEL[s] + '</div>' +
         '<div class="fw"><input class="sf" type="range" min="0" max="100" value="80" aria-label="' + LABEL[s] + ' volume"><div class="meter"></div></div>' +
-        '<button class="mute" type="button">MUTE</button>';
+        '<button class="mute" type="button">MUTE</button><button class="mute solo" type="button">SOLO</button>';
       stemsEl.appendChild(strip);
       var mt = $('.meter', strip); for (var m = 0; m < 12; m++) mt.appendChild(document.createElement('i'));
       $('input', strip).addEventListener('input', function (e) { d.vol[s] = e.target.value / 100; d.applyGains(); });
       $('.mute', strip).addEventListener('click', function (e) {
         d.muted[s] = !d.muted[s]; e.currentTarget.classList.toggle('on', d.muted[s]); d.applyGains();
+      });
+      $('.solo', strip).addEventListener('click', function (e) {
+        d.solo[s] = !d.solo[s]; e.currentTarget.classList.toggle('on', d.solo[s]); d.applyGains();
       });
     });
 
@@ -437,9 +446,11 @@
   };
   Deck.prototype.applyGains = function () {
     var d = this; if (!d.xf) return;
+    var anySolo = STEMS.some(function (k) { return d.solo[k]; });
     STEMS.forEach(function (s) {
-      var live = !d.muted[s] && d.vol[s] > 0.02;
-      d.stemGain[s].gain.setTargetAtTime(d.muted[s] ? 0 : d.vol[s], ctx.currentTime, 0.015);
+      var off = d.muted[s] || (anySolo && !d.solo[s]);
+      var live = !off && d.vol[s] > 0.02;
+      d.stemGain[s].gain.setTargetAtTime(off ? 0 : d.vol[s], ctx.currentTime, 0.015);
       var strip = $('.strip[data-s="' + s + '"]', d.el);
       strip.classList.toggle('live', live && d.playing && !!(d.bufs[s] || (s === 'other' && d.bufs.guitar)));
     });
@@ -735,14 +746,25 @@
     listEl.innerHTML = '';
     var shown = rows.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
     if (!token) { listEl.innerHTML = '<div class="empty">Your songs appear here once you are logged in.</div>'; return; }
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Split one on the <a href="/">main page</a>.') + '</div>'; return; }
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (rows.length ? 'No match.' : 'No split songs yet. Drop a song in the box to split your first one.') + '</div>'; return; }
     shown.forEach(function (r) {
       var row = document.createElement('div'); row.className = 'row';
       var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Song ' + r.id);
       var a = document.createElement('button'); a.type = 'button'; a.textContent = 'LOAD A';
       var b = document.createElement('button'); b.type = 'button'; b.textContent = 'LOAD B';
       a.onclick = function () { A.load(r); }; b.onclick = function () { B.load(r); };
-      row.appendChild(t); row.appendChild(a); row.appendChild(b); listEl.appendChild(row);
+      var dl = document.createElement('button'); dl.type = 'button'; dl.textContent = 'DOWNLOAD'; dl.title = 'Download all stems';
+      dl.onclick = function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); };
+      var del = document.createElement('button'); del.type = 'button'; del.textContent = 'DELETE'; del.className = 'del'; del.title = 'Delete this song and its stems';
+      del.onclick = async function () {
+        if (!confirm('Delete "' + (r.track_name || 'this song') + '" and its stems? This cannot be undone.')) return;
+        try {
+          var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
+          if (!res.ok) throw new Error('Delete failed');
+          rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'song') + '.');
+        } catch (err) { setStatus('Could not delete. Try again.'); }
+      };
+      row.appendChild(t); row.appendChild(a); row.appendChild(b); row.appendChild(dl); row.appendChild(del); listEl.appendChild(row);
     });
   }
   $('#q').addEventListener('input', renderList);
