@@ -536,6 +536,7 @@
     var d = this; if (!d.duration) { setStatus('Load a song onto deck ' + d.side + ' first.'); return; }
     ensureCtx();
     if (d.pos >= d.duration - 0.05) d.pos = 0;
+    var pd = d.phaseDelta(); if (pd) d.pos = Math.max(0, Math.min(d.duration - 0.06, d.pos + pd));
     d.playing = true;
     d.startSources(d.pos);
     $('[data-play]', d.el).classList.add('on'); $('[data-play]', d.el).innerHTML = '&#10074;&#10074; PAUSE';
@@ -574,14 +575,9 @@
   Deck.prototype.doSync = function () {
     var d = this, other = d === A ? B : A;
     d.setBpm(other.bpm()); d.setSync(true);
-    // line the beats up too: put this deck on the same beat phase as the other
-    if (d.duration && other.duration) {
-      var beat = 60 / BASE_BPM;
-      var phase = other.position() % beat;
-      var mine = d.position();
-      var snapped = Math.floor(mine / beat) * beat + phase;
-      d.seek(snapped);
-    }
+    // line the beats up too: land this deck on the other deck's beat
+    var pd = d.phaseDelta();
+    if (pd) d.seek(Math.max(0, (d.playing ? d.position() : d.pos) + pd));
   };
 
   /* ---------- load a song (4 stems, tempo-matched on the server) ---------- */
@@ -606,6 +602,7 @@
       d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (s) { return d.bufs[s].duration; }));
       d.name = row.track_name;
       d.peaks = buildPeaks(d);
+      d.phi = detectPhase(d);
       $('[data-song]', d.el).textContent = d.name;
       setStatus(d.name + ' is on deck ' + d.side + '.');
       STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = (d.bufs[s] || (s === 'other' && d.bufs.guitar)) ? 1 : 0.4; });
@@ -627,11 +624,40 @@
       d.bufs[ch] = buf; d.chanRow[ch === 'guitar' ? 'other' : ch] = null;
       d.duration = Math.max.apply(null, Object.keys(d.bufs).map(function (k) { return d.bufs[k].duration; }));
       d.peaks = buildPeaks(d);
+      d.phi = detectPhase(d);
       if (!d.name) { d.name = row.track_name; $('[data-song]', d.el).textContent = d.name; }
       STEMS.forEach(function (s) { $('.strip[data-s="' + s + '"]', d.el).style.opacity = (d.bufs[s] || (s === 'other' && d.bufs.guitar)) ? 1 : 0.4; });
       setStatus(row.track_name + ' is on the ' + ch.toUpperCase() + ' channel of deck ' + d.side + '.');
       if (was) d.play();
     } catch (e) { setStatus(e.message || 'Could not load that stem.'); }
+  };
+
+  function detectPhase(d) {
+    var src = d.bufs.drums || d.bufs.bass || d.bufs.other || d.bufs.vocals || d.bufs.guitar;
+    if (!src) return 0;
+    var ch = src.getChannelData(0), sr = src.sampleRate, hopT = 0.005, hop = Math.max(1, Math.floor(sr * hopT));
+    var n = Math.min(Math.floor(ch.length / hop), Math.floor(90 / hopT));
+    if (n < 400) return 0;
+    var e = new Float32Array(n), o = new Float32Array(n), i, k;
+    for (i = 0; i < n; i++) { var s = 0, a = i * hop, z = a + hop; for (k = a; k < z; k += 4) s += ch[k] * ch[k]; e[i] = Math.sqrt(s); }
+    for (i = 1; i < n; i++) { var df = e[i] - e[i - 1]; o[i] = df > 0 ? df : 0; }
+    var Pf = Math.round((60 / BASE_BPM) / hopT), best = 0, bestScore = -1, f;
+    for (f = 0; f < Pf; f++) {
+      var sc = 0;
+      for (var t = f; t < n - 2; t += Pf) { var m = 0; for (var j = -2; j <= 2; j++) { var idx = t + j; if (idx >= 0 && idx < n && o[idx] > m) m = o[idx]; } sc += m; }
+      if (sc > bestScore) { bestScore = sc; best = f; }
+    }
+    return best * hopT;
+  }
+  Deck.prototype.phaseDelta = function () {
+    var d = this, other = d === A ? B : A;
+    if (!d.duration || !other.duration || !other.playing || d.phi == null || other.phi == null) return 0;
+    var P = 60 / BASE_BPM, md = function (x) { return ((x % P) + P) % P; };
+    var oFut = other.position() + 0.03 * other.curRate();
+    var dExp = d.playing ? d.position() + 0.03 * d.curRate() : d.pos;
+    var delta = md(oFut - other.phi) - md(dExp - d.phi);
+    if (delta > P / 2) delta -= P; if (delta < -P / 2) delta += P;
+    return delta;
   };
 
   function buildPeaks(d) {
