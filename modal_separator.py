@@ -2,7 +2,7 @@
 Stemline GPU separation service on Modal.
 
 Vocals come from BS-Roformer (much cleaner than Demucs' vocal stem).
-Drums / bass / other (instruments) come from Demucs htdemucs_ft (4-stem, fine-tuned).
+Drums / bass / other (instruments) come from Demucs htdemucs (plain 4-stem).
 Returns a zip of four mp3s named vocals, drums, bass, other.
 
 Deploy:   modal deploy modal_separator.py
@@ -58,7 +58,7 @@ def _decode_to_wav(audio: bytes, work: str) -> str:
     scaledown_window=300,
 )
 def run_demucs(audio: bytes) -> dict:
-    """Demucs htdemucs_ft (4 stems). Returns {"vocals": mp3 bytes, ..., "other": mp3 bytes}."""
+    """Demucs htdemucs (4 stems). Returns {"vocals": mp3 bytes, ..., "other": mp3 bytes}."""
     import shutil, subprocess, tempfile, time
 
     work = tempfile.mkdtemp(prefix="dem_")
@@ -66,13 +66,13 @@ def run_demucs(audio: bytes) -> dict:
     t = time.time()
     demucs_out = os.path.join(work, "demucs")
     subprocess.run(
-        ["demucs", "-n", "htdemucs_ft", "-d", "cuda", "--shifts", "1", "--overlap", "0.5",
+        ["demucs", "-n", "htdemucs", "-d", "cuda", "--shifts", "1", "--overlap", "0.5",
          "--mp3", "--mp3-bitrate", "192", "-o", demucs_out, src],
         check=True,
     )
     secs = time.time() - t
     print(f"demucs {secs:.1f}s")
-    stem_dir = os.path.join(demucs_out, "htdemucs_ft", "song")
+    stem_dir = os.path.join(demucs_out, "htdemucs", "song")
     out = {name: open(os.path.join(stem_dir, f"{name}.mp3"), "rb").read() for name in STEMS}
     out["_secs"] = round(secs, 1)  # timing only; separate() pops it
     models_vol.commit()  # persist any freshly downloaded weights
