@@ -208,6 +208,7 @@
   .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
   .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
   .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
+  .row select.slot { background: #15161a; color: var(--chrome); border: 1px solid #2b2d33; border-radius: 6px; padding: 0.28rem 0.3rem; font: 700 0.6rem 'JetBrains Mono', monospace; }
   .row { gap: 5px; padding: 0.4rem 8px; }
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
 </style>
@@ -233,7 +234,7 @@
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main>
-  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then LOAD A / LOAD B puts it on a deck.</span></p>
+  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then choose a slot and LOAD A / LOAD B puts it on a deck.</span></p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -313,7 +314,7 @@
   <ol>
     <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
     <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the box under the screen, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
-    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then press LOAD A or LOAD B next to a saved stem to put that one stem on Deck A or Deck B, in its own vocals, drums, bass or instruments slot. This is how you mix stems from different songs.</li>
+    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then pick a slot (vocals, drums, bass or instruments) next to a saved stem and press LOAD A or LOAD B to put it on that deck. The slot starts on the stem's own type, but you can change it. This is how you mix stems from different songs.</li>
     <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
     <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
   </ol>
@@ -326,7 +327,7 @@
     <li><b>SYNC</b> matches the deck's tempo to the other deck so the two songs stay together.</li>
     <li><b>Stem faders and mute buttons</b> let you bring each part up, turn it down, or cut it completely. This is how you remove the vocals or keep only the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
-    <li><b>Library</b> lists the stems you saved with SAVE. LOAD A and LOAD B put a saved stem onto that deck.</li>
+    <li><b>Library</b> lists the stems you saved with SAVE. Choose a slot, then press LOAD A or LOAD B to put the stem on that deck.</li>
   </ul>
 
   </details>
@@ -626,9 +627,9 @@
     }
   };
 
-  Deck.prototype.loadStem = async function (row) {
+  Deck.prototype.loadStem = async function (row, slot) {
     var d = this; ensureCtx();
-    var inst = row.instrument, ch = inst === 'guitar' ? 'guitar' : (['vocals', 'drums', 'bass'].indexOf(inst) >= 0 ? inst : 'other');
+    var inst = row.instrument, ch = slot || (inst === 'guitar' ? 'guitar' : (['vocals', 'drums', 'bass'].indexOf(inst) >= 0 ? inst : 'other'));
     setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
     try {
       var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(row.id) + '/download/' + inst + '?bpm=' + BASE_BPM + '&token=' + encodeURIComponent(token));
@@ -910,9 +911,12 @@
     }));
     var pb = ib('&#9654;', 'Play this stem', '', function () { preview(r, pb); }); row.appendChild(pb);
     row.appendChild(ib('&#8681;', 'Download this stem', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }));
-    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r); };
-    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r); };
-    row.appendChild(la); row.appendChild(lb);
+    var own = ['vocals', 'drums', 'bass'].indexOf(r.instrument) >= 0 ? r.instrument : 'other';
+    var sl = document.createElement('select'); sl.className = 'ld slot'; sl.title = 'Which stem slot to put it in';
+    [['vocals', 'VOCALS'], ['drums', 'DRUMS'], ['bass', 'BASS'], ['other', 'INSTR.']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (o[0] === own) op.selected = true; sl.appendChild(op); });
+    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, sl.value); };
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, sl.value); };
+    row.appendChild(sl); row.appendChild(la); row.appendChild(lb);
     body.appendChild(row);
   }
   function renderList() {
