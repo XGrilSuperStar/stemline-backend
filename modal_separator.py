@@ -118,7 +118,10 @@ def run_roformer(audio: bytes):
         raise RuntimeError(f"BS-Roformer produced no vocals file: {files}")
     out_mp3 = os.path.join(work, "vocals.mp3")
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", voc, "-b:a", "192k", out_mp3],
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", voc,
+         # Measured vs FL Studio on 3 songs: our vocals ran ~3 dB brighter above ~3.5 kHz.
+         "-af", "highshelf=f=3500:g=-3",
+         "-b:a", "192k", out_mp3],
         check=True,
     )
     data = open(out_mp3, "rb").read()
