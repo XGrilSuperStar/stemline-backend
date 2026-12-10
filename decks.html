@@ -299,13 +299,14 @@
   .howto li { margin: 0.35rem 0; }
   .howto li b, .howto p b { color: var(--chrome); }
   .howto a { color: #E7A33E; }
+  .howto summary { cursor: pointer; list-style: none; } .howto summary::-webkit-details-marker { display: none; } .howto summary::before { content: "+ "; color: #E7A33E; font-weight: 800; } .howto details[open] > summary::before { content: "\2212 "; }
   .howto .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
   .howto .uses a { display: block; border: 1px solid rgba(216,220,226,0.2); background: rgba(255,255,255,0.03); padding: 1rem; text-decoration: none; color: inherit; border-radius: 6px; }
   .howto .uses b { display: block; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.03em; color: var(--chrome); }
   .howto .uses span { font-size: 0.82rem; color: var(--chrome-dim); }
 </style>
 <section class="howto" id="how-to-use">
-  <h2>HOW TO USE STEMLINE 101</h2>
+  <details open><summary><h2 style="display:inline">HOW TO USE STEMLINE 101</h2></summary>
   <p>Stemline 101 splits any song into separate stems (vocals, drums, bass and instruments) and gives you a two-deck mixing board to play with them. Mute the vocals for a karaoke track, loop just the drums, or blend parts from two different songs.</p>
 
   <h3>Quick start</h3>
@@ -328,7 +329,8 @@
     <li><b>Library</b> lists the songs you have split so you can load them onto either deck.</li>
   </ul>
 
-  <h2>WHAT YOU CAN DO WITH STEMS</h2>
+  </details>
+  <details><summary><h2 style="display:inline">WHAT YOU CAN DO WITH STEMS</h2></summary>
   <div class="uses">
     <a href="/guides/how-to-remove-vocals-from-a-song"><b>Remove vocals</b><span>Make an instrumental for karaoke or practice, or keep the vocal on its own as an acapella.</span></a>
     <a href="/guides/how-to-make-a-mashup"><b>Make a mashup</b><span>Put a vocal from one song over the drums and bass of another.</span></a>
@@ -339,7 +341,8 @@
   </div>
   <p><a href="/guides">Browse all guides</a></p>
 
-  <h2>COMMON QUESTIONS</h2>
+  </details>
+  <details><summary><h2 style="display:inline">COMMON QUESTIONS</h2></summary>
   <h3>What audio formats can I split into stems?</h3>
   <p>Stemline 101 accepts MP3 and WAV files. If your song is in another format, convert it to MP3 or WAV first.</p>
   <h3>How long does it take to split a song?</h3>
@@ -352,6 +355,7 @@
   <p>Yes. Load one song on Deck A and another on Deck B, press SYNC so the tempos match, then use each stem fader to blend parts from both. For example, a vocal from one track over the drums and bass of another.</p>
   <h3>Do I need an account?</h3>
   <p>You need a free account to split songs and keep a library. Use the Log in button at the top of the page to sign up. More answers are on the <a href="/faq">FAQ page</a>.</p>
+  </details>
 </section>
 
 <section class="pricing" id="pricing">
