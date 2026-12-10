@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Stemline Sampler: chop any stem into samples, drop them on a 16-pad grid, trim and play them live. Free to try, Premium for unlimited samples and downloads.">
+<meta name="description" content="Stemline Sampler: chop any stem into samples, save them to your sample list, trim, tune and play them. Free to try, Premium for unlimited samples and downloads.">
 <title>Sampler — Stemline101</title>
 <link rel="canonical" href="https://stemline101.com/sampler">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stemline101">
 <meta property="og:title" content="Sampler — Stemline101">
-<meta property="og:description" content="Stemline Sampler: chop any stem into samples, drop them on a 16-pad grid, trim and play them live. Free to try, Premium for unlimited samples and downloads.">
+<meta property="og:description" content="Stemline Sampler: chop any stem into samples, save them to your sample list, trim, tune and play them. Free to try, Premium for unlimited samples and downloads.">
 <meta property="og:url" content="https://stemline101.com/sampler">
 <meta property="og:image" content="https://stemline101.com/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Sampler — Stemline101">
-<meta name="twitter:description" content="Stemline Sampler: chop any stem into samples, drop them on a 16-pad grid, trim and play them live. Free to try, Premium for unlimited samples and downloads.">
+<meta name="twitter:description" content="Stemline Sampler: chop any stem into samples, save them to your sample list, trim, tune and play them. Free to try, Premium for unlimited samples and downloads.">
 <meta name="twitter:image" content="https://stemline101.com/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -416,7 +416,7 @@
 
 <main class="studio">
 <div class="page-head"><div class="tag">Chop &amp; play</div><h1>Sampler</h1></div>
-<p class="note">Load any stem from your saved songs, drag across the waveform to grab a piece, and save it to a pad. Trim it, tune it, loop it, and play it live from the pad grid or your keyboard. Free accounts can save 2 samples a month; Premium unlocks unlimited samples and downloads.</p>
+<p class="note">Load any stem from your saved songs, drag across the waveform to grab a piece, and save it as a sample. Click a sample in Your samples to trim it, tune it, loop it, or download it. Free accounts can save 2 samples a month; Premium unlocks unlimited samples and downloads.</p>
 
 <div class="studio-grid">
   <div class="stage">
@@ -447,13 +447,13 @@
         <button id="zoomSel" class="secondary" disabled>Zoom to selection</button>
         <button id="zoomAll" class="secondary" disabled>Show all</button>
         <input type="text" id="sampName" maxlength="40" placeholder="Sample name">
-        <button id="save" disabled>Save to selected pad</button>
+        <button id="save" disabled>Save sample</button>
       </div>
     </div>
 
     <div class="panel device" id="inspector">
       <div class="dev-head"><h2>Sample editor</h2><span class="lib-stem" id="padStem"></span></div>
-      <div class="insp-empty" id="inspEmpty">Click a pad to edit its sample.</div>
+      <div class="insp-empty" id="inspEmpty">Click a sample in Your samples to edit it.</div>
       <div id="inspBody" style="display:none;">
         <div class="dev-grid">
           <div class="dev-left">
@@ -464,7 +464,7 @@
               <button id="padHp" class="secondary" title="Play in headphones only">&#127911; Headphones</button>
               <button id="padLoop" class="secondary">Loop</button>
               <button id="padDl" class="secondary">Download</button>
-              <button id="padClear" class="secondary">Clear pad</button>
+              <button id="padClear" class="secondary">Delete sample</button>
             </div>
           </div>
           <div class="dev-right">
@@ -478,9 +478,8 @@
     </div>
 
     <div class="panel padspanel">
-      <div class="dev-head"><h2>Pads</h2></div>
-      <div class="pads" id="pads"></div>
-      <div class="row" style="margin-top:0.8rem;">
+      <div class="dev-head"><h2>Headphones</h2></div>
+      <div class="row">
         <button id="hpPick" class="secondary">&#127911; Headphones&hellip;</button>
         <select id="hpSel" style="display:none;"></select>
         <span id="hpStatus" class="tag" style="color:var(--chrome-dim);"></span>
@@ -499,12 +498,10 @@
       <li><b>Load a stem.</b> Pick one of your saved songs, pick a stem (vocals, drums...), press Load stem.</li>
       <li><b>Listen.</b> Press Preview. With nothing selected it plays the whole stem from wherever you last clicked. Press it again to stop.</li>
       <li><b>Grab a piece.</b> Drag across the waveform. Pull the two orange edges to fine-tune. Scroll wheel zooms; to move left/right, drag the time ruler along the top (or hold Shift and scroll).</li>
-      <li><b>Pick a pad.</b> Click any pad in the Pads grid.</li>
-      <li><b>Save.</b> Type a name and press Save to selected pad. The pad lights up. Repeat steps 3-5 for more pads.</li>
-      <li><b>Play it.</b> Click the pad, or press its key (1 2 3 4 / Q W E R / A S D F / Z X C V).</li>
-      <li><b>Edit it.</b> Click a saved pad and the Sample editor opens: re-trim, rename, Loop, and turn the Volume and Pitch knobs by dragging them up or down (double-click to reset).</li>
+      <li><b>Save.</b> Type a name and press Save sample. It appears in Your samples. Repeat steps 3-4 for more samples.</li>
+      <li><b>Edit it.</b> Click a sample in Your samples and the Sample editor opens: play it, re-trim, rename, Loop, and turn the Volume and Pitch knobs by dragging them up or down (double-click to reset).</li>
       <li><b>Use it on the main mixer.</b> Saved samples are already there: the stem's colored pad plays it, and the mixer's SAMPLES list has play, headphones and delete. The channel's volume and mute control it, and Stop or the spacebar silences it.</li>
-      <li><b>Headphones.</b> Use the Headphones button to hear a pad privately before the room does.</li>
+      <li><b>Headphones.</b> Use the Headphones button to hear a sample privately before the room does.</li>
       <li>Samples live in this browser. Premium can download a sample as an MP3 (great for ringtones).</li>
     </ol>
   </div>
@@ -515,7 +512,7 @@
 <section class="seo-text" id="about-sampler">
 
 <h2>What the Sampler does</h2>
-<p>The Sampler in Stemline 101 lets you cut a short piece out of a stem and turn it into a sample you can play on a pad. Load a stem from one of your saved songs, drag across the waveform to grab the part you want, and save it to one of 16 pads. Then trim it, tune it, loop it, and play it live from the pad grid or from your computer keyboard.</p>
+<p>The Sampler in Stemline 101 lets you cut a short piece out of a stem and save it as a sample. Load a stem from one of your saved songs, drag across the waveform to grab the part you want, and save it. Then trim it, tune it, loop it, and use it on the main mixer.</p>
 <p>Because it works on stems, you can grab a clean drum hit, a bass note, a guitar riff, or a vocal phrase without the rest of the song getting in the way. You need a song you have already split, so start on the <a href="/">main page</a> if you have not done that yet.</p>
 
 <h2>Moving around the waveform</h2>
@@ -528,11 +525,11 @@
   <li><strong>Loop</strong> repeats your selection while you preview it, which helps you find a clean start and end.</li>
 </ul>
 
-<h2>The pad grid and keyboard keys</h2>
-<p>The Sampler has 16 pads, and each pad has a keyboard key so you can play without the mouse. Pads 1 to 4 use the keys 1, 2, 3 and 4. Pads 5 to 8 use Q, W, E and R. Pads 9 to 12 use A, S, D and F. Pads 13 to 16 use Z, X, C and V. Press a key to trigger its pad, the same as clicking it.</p>
+<h2>Your samples</h2>
+<p>Every sample you save appears in the Your samples list, colored by stem. Press the play button to hear it, click a sample to open it in the Sample editor, or delete it with the X.</p>
 
 <h2>The Sample editor</h2>
-<p>Click a saved pad and the Sample editor opens. From there you can re-trim the sample, rename it, turn Loop on or off, and shape it with the Volume and Pitch knobs. Drag a knob up or down to change it, and double-click a knob to reset it. The Pitch knob lets you tune a sample to fit your track.</p>
+<p>Click a sample in Your samples and the Sample editor opens. From there you can re-trim the sample, rename it, turn Loop on or off, and shape it with the Volume and Pitch knobs. Drag a knob up or down to change it, and double-click a knob to reset it. The Pitch knob lets you tune a sample to fit your track.</p>
 
 <h2>Free and Premium</h2>
 <p>Free accounts can save 2 samples a month. Premium unlocks unlimited samples and downloads. Premium members can download a sample as an MP3, which is great for ringtones. Samples live in the browser you made them in, so a download is also a handy way to keep a copy.</p>
@@ -542,8 +539,8 @@
   <li>Choose the right stem first. A drum hit comes out cleanest from the Drums stem, and a vocal phrase from the Vocals stem.</li>
   <li>Zoom in before you cut. A tiny change at the start of a sample can be the difference between a clean hit and a click.</li>
   <li>Use Loop while you preview so you can hear whether the start and end line up.</li>
-  <li>Name your samples as you save them, so your pad grid is easy to read later.</li>
-  <li>Save a few variations of the same sound on different pads and pick the best one.</li>
+  <li>Name your samples as you save them, so your sample list is easy to read later.</li>
+  <li>Save a few variations of the same sound and pick the best one.</li>
 </ul>
 
 <h2>Sampler questions</h2>
@@ -558,13 +555,13 @@
 <p>Free accounts can save 2 samples a month. Premium unlocks unlimited samples.</p>
 
 <h3>Can I change the pitch or volume of a sample?</h3>
-<p>Yes. Click a saved pad to open the Sample editor, then drag the Volume or Pitch knob up or down. Double-click a knob to reset it.</p>
+<p>Yes. Click a sample in Your samples to open the Sample editor, then drag the Volume or Pitch knob up or down. Double-click a knob to reset it.</p>
 
 <h3>Can I use my samples on the main mixer?</h3>
 <p>Yes. Saved samples are already on the main mixer. The stem's colored pad plays the sample, and the mixer's Samples list has play, headphones and delete buttons for each one. Press Stop or the spacebar to silence it.</p>
 
-<h3>Can I hear a pad privately?</h3>
-<p>Yes. Use the Headphones button to hear a pad before the room does.</p>
+<h3>Can I hear a sample privately?</h3>
+<p>Yes. Use the Headphones button to hear a sample before the room does.</p>
 
 <h3>Can I download my samples?</h3>
 <p>Premium members can download a sample as an MP3.</p>
@@ -598,9 +595,7 @@
 (function () {
   'use strict';
   var COLORS = { vocals:'#ff5540', drums:'#ffa022', bass:'#2fe08a', other:'#3ab6ff' };
-  var KEYS = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
   var PAD_PAD = 2;                 // seconds of extra audio kept each side for retrimming (same as the mixer)
-  var GRID_KEY = 'stemline_pad_grid';
   var FREE_KEY = 'stemline_sampler_free';
   var FREE_PER_MONTH = 2;
 
@@ -615,9 +610,8 @@
   var rows = [];
   var ctx = null, cueDest = null, cueEl = null, cueReady = false;
   var lib = [];                    // saved samples (shared IndexedDB with the mixer)
-  var grid = [];                   // 16 sample ids (or null)
-  var sel = -1;                    // selected pad
-  var playing = {};                // pad index or 'prev' -> {src, g}
+  var selId = null;                // sample open in the editor
+  var playing = {};                // sample id or prev -> {src, g}
 
   // loaded stem
   var buf = null, bufInst = null, bufName = '';
@@ -671,8 +665,6 @@
   function mixerUnassignId(id) {
     try { var a = JSON.parse(localStorage.getItem(MIXER_KEY)) || {}; Object.keys(a).forEach(function (k) { if (a[k] === id) delete a[k]; }); localStorage.setItem(MIXER_KEY, JSON.stringify(a)); } catch (e) {}
   }
-  function loadGrid() { try { var g = JSON.parse(localStorage.getItem(GRID_KEY)); if (Array.isArray(g)) return g.concat(new Array(16)).slice(0, 16).map(function (x) { return x || null; }); } catch (e) {} return new Array(16).fill(null); }
-  function saveGrid() { try { localStorage.setItem(GRID_KEY, JSON.stringify(grid)); } catch (e) {} }
   function byId(id) { return lib.find(function (x) { return x.id === id; }); }
 
   /* ---------- free-tier counter (2 saves per calendar month) ---------- */
@@ -806,10 +798,9 @@
       if (it.srcOff == null || it.srcSong !== bufName || it.stem !== bufInst) return;
       var sa = it.srcOff + it.inT, sb = it.srcOff + it.outT;
       if (sb < viewA || sa > viewB) return;
-      var xa = t2x(sa, w), xb = t2x(sb, w), pc = COLORS[it.stem] || '#E7A33E', pi = grid.indexOf(it.id);
+      var xa = t2x(sa, w), xb = t2x(sb, w), pc = COLORS[it.stem] || '#E7A33E';
       glowRegion(g, xa, xb, RULER, h, pc, 0.55);
       g.fillStyle = pc; g.fillRect(xa, RULER, 2, h - RULER); g.fillRect(xb - 2, RULER, 2, h - RULER);
-      if (xb - xa > 26 && pi >= 0) { g.fillRect(xa, RULER, 22, 14); g.fillStyle = '#0b0b0d'; g.font = '700 10px JetBrains Mono, monospace'; g.textAlign = 'left'; g.fillText(String(pi + 1), xa + 6, RULER + 11); }
     });
 
     // selection: dim the rest, tint the grab, add edge grips and a length tag
@@ -951,10 +942,9 @@
   };
   $('loopSel').onclick = function () { loopSel = !loopSel; this.classList.toggle('on', loopSel); };
 
-  /* ---------- save to pad ---------- */
+  /* ---------- save sample ---------- */
   $('save').onclick = async function () {
     if (!buf || selA == null) { toast('Select a piece first'); return; }
-    if (sel < 0) { toast('Click a pad first, then save'); return; }
     if (!isPremium && freeUsed() >= FREE_PER_MONTH) { toast('Free accounts save 2 samples a month. Upgrade to Premium for unlimited.'); return; }
     var name = ($('sampName').value || '').trim() || 'Sample';
     var s0 = Math.max(0, selA - PAD_PAD), s1 = Math.min(buf.duration, selB + PAD_PAD);
@@ -962,57 +952,31 @@
     for (var c = 0; c < buf.numberOfChannels; c++) data.push(buf.getChannelData(c).slice(i0, i1));
     var item = { id: 's' + Date.now() + Math.floor(Math.random() * 1000), stem: bufInst, name: name, sr: buf.sampleRate, data: data, inT: selA - s0, outT: selB - s0, vol: 1, semi: 0, srcSong: bufName, srcOff: s0 };
     lib.push(item); await idbPut(item);
-    grid[sel] = item.id; saveGrid(); mixerAssign(bufInst, item.id);
+    selId = item.id; mixerAssign(bufInst, item.id);
     if (!isPremium) freeBump();
-    renderPads(); renderLib(); refreshInspector();
-    toast('Saved to pad ' + (sel + 1) + (isPremium ? '' : ' (' + Math.max(0, FREE_PER_MONTH - freeUsed()) + ' free left this month)'));
+    renderLib(); refreshInspector(); drawWave();
+    toast('Saved' + (isPremium ? '' : ' (' + Math.max(0, FREE_PER_MONTH - freeUsed()) + ' free left this month)'));
   };
 
-  /* ---------- pad grid ---------- */
-  function renderPads() {
-    var root = $('pads'); root.innerHTML = '';
-    for (var i = 0; i < 16; i++) (function (i) {
-      var it = grid[i] && byId(grid[i]);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pad' + (it ? ' has' : '') + (i === sel ? ' sel' : '');
-      b.style.setProperty('--pc', it ? (COLORS[it.stem] || '#E7A33E') : '#6B7078');
-      b.dataset.pad = i;
-      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="key">' + KEYS[i] + '</span><span class="nm"></span>';
-      b.querySelector('.nm').textContent = it ? it.name : '';
-      b.addEventListener('pointerdown', function () { selectPad(i); firePad(i); });
-      b.addEventListener('contextmenu', function (e) { e.preventDefault(); selectPad(i); });
-      root.appendChild(b);
-    })(i);
-  }
-  function padEl(i) { return $('pads').children[i]; }
-  function selectPad(i) {
-    sel = i;
-    for (var k = 0; k < 16; k++) padEl(k).classList.toggle('sel', k === i);
-    refreshInspector();
-  }
-  function firePad(i, forceCue) {
-    var it = grid[i] && byId(grid[i]), p = padEl(i);
-    p.classList.add('flash'); setTimeout(function () { p.classList.remove('flash'); }, 140);
+  /* ---------- play a saved sample ---------- */
+  function playSample(it, forceCue) {
     if (!it) return;
     var loopOn = !!it.loop;
-    if (loopOn && playing[i]) { stopKey(i); p.classList.remove('lit'); return; }
-    var h = playItem(i, it, { loop: loopOn, dest: (forceCue || it.hp) ? 'cue' : 'main', onEnd: function () { p.classList.remove('lit'); } });
-    if (h) p.classList.add('lit');
+    if (loopOn && playing[it.id]) { stopKey(it.id); return; }
+    playItem(it.id, it, { loop: loopOn, dest: (forceCue || it.hp) ? 'cue' : 'main' });
   }
   document.addEventListener('keydown', function (e) {
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var i = KEYS.indexOf(e.key.toLowerCase());
-    if (i >= 0 && !e.repeat) { e.preventDefault(); firePad(i); }
-    else if (e.code === 'Space') { e.preventDefault(); Object.keys(playing).forEach(stopKey); playhead = null; document.querySelectorAll('.pad.lit').forEach(function (p) { p.classList.remove('lit'); }); }
+    if (e.code === 'Space') { e.preventDefault(); Object.keys(playing).forEach(stopKey); playhead = null; }
   });
 
-  /* ---------- pad editor ---------- */
+  /* ---------- sample editor ---------- */
   var cur = null; // item being edited
   function refreshInspector() {
-    cur = sel >= 0 && grid[sel] ? byId(grid[sel]) : null;
+    cur = selId ? byId(selId) : null;
     $('inspBody').style.display = cur ? 'block' : 'none';
     $('inspEmpty').style.display = cur ? 'none' : 'block';
-    $('inspEmpty').textContent = sel >= 0 ? 'Pad ' + (sel + 1) + ' is empty. Grab a piece of a stem above and press Save to selected pad.' : 'Click a pad to edit its sample.';
     if (!cur) return;
     $('padName').value = cur.name;
     $('padStem').textContent = cur.stem;
@@ -1050,15 +1014,15 @@
   function strip(item) { var o = {}; Object.keys(item).forEach(function (k) { if (k !== '_buf') o[k] = item[k]; }); return o; }
   function persist() { if (cur) idbPut(strip(cur)); }
 
-  $('padName').addEventListener('change', function () { if (!cur) return; var v = this.value.trim(); if (v) { cur.name = v; persist(); renderPads(); renderLib(); } });
+  $('padName').addEventListener('change', function () { if (!cur) return; var v = this.value.trim(); if (v) { cur.name = v; persist(); renderLib(); } });
   $('vol').addEventListener('input', function () {
     if (!cur) return; cur.vol = this.value / 100; $('volV').textContent = this.value + '%';
-    var h = playing[sel]; if (h) h.g.gain.value = cur.vol * 0.95;
+    var h = playing[selId]; if (h) h.g.gain.value = cur.vol * 0.95;
   });
   $('vol').addEventListener('change', persist);
   $('semi').addEventListener('input', function () {
     if (!cur) return; cur.semi = +this.value; $('semiV').textContent = this.value + ' st';
-    var h = playing[sel]; if (h) { h.rate = Math.pow(2, cur.semi / 12); h.src.playbackRate.value = h.rate; }
+    var h = playing[selId]; if (h) { h.rate = Math.pow(2, cur.semi / 12); h.src.playbackRate.value = h.rate; }
   });
   $('semi').addEventListener('change', persist);
   function bindKnob(kid, inputId, fmtFn, dflt) {
@@ -1081,14 +1045,21 @@
   }
   bindKnob('kVol', 'vol', function (v) { return v + '%'; }, 100);
   bindKnob('kSemi', 'semi', function (v) { return (v > 0 ? '+' : '') + v + ' st'; }, 0);
-  $('padPlay').onclick = function () { if (sel >= 0) firePad(sel); };
+  $('padPlay').onclick = function () { if (cur) playSample(cur); };
   $('padLoop').onclick = function () { if (!cur) return; cur.loop = !cur.loop; this.classList.toggle('on', cur.loop); persist(); };
   $('padHp').onclick = function () {
     if (!cur) return;
     if (!cur.hp && !cueReady) { toast('Pick a headphones output first'); return; }
     cur.hp = !cur.hp; this.classList.toggle('on', cur.hp); persist();
   };
-  $('padClear').onclick = function () { if (sel < 0) return; stopKey(sel); grid[sel] = null; saveGrid(); renderPads(); refreshInspector(); toast('Pad cleared'); };
+  async function deleteSample(item) {
+    if (!confirm('Delete "' + item.name + '"?')) return;
+    stopKey(item.id);
+    lib = lib.filter(function (x) { return x !== item; }); await idbDel(item.id); mixerUnassignId(item.id);
+    if (selId === item.id) selId = null;
+    renderLib(); refreshInspector(); drawWave();
+  }
+  $('padClear').onclick = function () { if (cur) deleteSample(cur); };
   $('padDl').onclick = function () {
     if (!cur) return;
     if (!isPremium) { toast('Downloading samples is a Premium feature.'); return; }
@@ -1098,7 +1069,7 @@
   /* ---------- library ---------- */
   function renderLib() {
     var root = $('lib'); root.innerHTML = '';
-    if (!lib.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No samples yet. Load a stem, grab a piece, and save it to a pad.'; root.appendChild(e); return; }
+    if (!lib.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No samples yet. Load a stem, grab a piece, and save it.'; root.appendChild(e); return; }
     var order = ['vocals', 'drums', 'bass', 'other'];
     lib.slice().sort(function (a, b) { var x = order.indexOf(a.stem), y = order.indexOf(b.stem); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (item) {
       var row = document.createElement('div'); row.className = 'lib-item'; row.style.setProperty('--pc', COLORS[item.stem] || '#888');
@@ -1107,17 +1078,12 @@
       var st = document.createElement('span'); st.className = 'lib-stem'; st.textContent = item.stem;
       var play = document.createElement('button'); play.type = 'button'; play.className = 'secondary'; play.textContent = '▶';
       play.onclick = function () { playItem('lib', item, {}); };
-      var put = document.createElement('button'); put.type = 'button'; put.className = 'secondary'; put.textContent = 'To pad';
-      put.title = sel >= 0 ? 'Put on pad ' + (sel + 1) : 'Click a pad first';
-      put.onclick = function () { if (sel < 0) { toast('Click a pad first'); return; } grid[sel] = item.id; saveGrid(); mixerAssign(item.stem, item.id); renderPads(); refreshInspector(); };
       var del = document.createElement('button'); del.type = 'button'; del.className = 'secondary'; del.textContent = '✕'; del.title = 'Delete';
-      del.onclick = async function () {
-        if (!confirm('Delete "' + item.name + '"?')) return;
-        lib = lib.filter(function (x) { return x !== item; }); await idbDel(item.id);
-        grid = grid.map(function (g) { return g === item.id ? null : g; }); saveGrid(); mixerUnassignId(item.id);
-        renderPads(); renderLib(); refreshInspector();
-      };
-      row.append(dot, nm, st, play, put, del); root.appendChild(row);
+      del.onclick = function () { deleteSample(item); };
+      if (item.id === selId) row.style.outline = '2px solid var(--vu-amber)';
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', function (ev) { if (ev.target.closest('button')) return; selId = item.id; renderLib(); refreshInspector(); var ed = $('inspector'); if (ed && ed.scrollIntoView) ed.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      row.append(dot, nm, st, play, del); root.appendChild(row);
     });
   }
 
@@ -1170,12 +1136,10 @@
 
   /* ---------- init ---------- */
   (async function init() {
-    grid = loadGrid();
     lib = await idbAll();
     // synth channel was removed: move any old synth samples over to Other
     lib.forEach(function (it) { if (it.stem === 'piano') { it.stem = 'other'; idbPut(it); } });
-    grid = grid.map(function (g) { return g && byId(g) ? g : null; });
-    renderPads(); renderLib(); drawWave();
+    renderLib(); drawWave();
     loadSongs(); loadMe();
   })();
 })();
