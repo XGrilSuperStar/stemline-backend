@@ -2,11 +2,13 @@ import logging
 import os
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.content.admin_users import ADMIN_USERS_HTML
 from app.core.database import get_db
-from app.core.security import get_current_user, is_admin_user
+from app.core.security import get_current_user, is_admin_user, require_admin
 from app.core.storage import is_r2_key, r2_delete
 from app.models import Stem, User
 
@@ -127,3 +129,22 @@ def admin_delete_all_stems(token: str = None, db: Session = Depends(get_db)):
         "local_files_deleted": local_files_deleted,
         "bytes_freed": bytes_freed,
     }
+
+@router.get("/api/v1/admin/users")
+def admin_users(token: str = None, db: Session = Depends(get_db)):
+    require_admin(token, db)
+    users = db.query(User).order_by(User.created_at.desc()).all()
+    return {"users": [
+        {
+            "email": u.email,
+            "username": u.username,
+            "joined": u.created_at.isoformat() + "Z" if u.created_at else None,
+            "premium": bool(u.is_premium),
+        }
+        for u in users
+    ]}
+
+@router.get("/admin/users", response_class=HTMLResponse)
+def admin_users_page():
+    # The page holds no data. The list comes from the admin-only API above.
+    return HTMLResponse(content=ADMIN_USERS_HTML, headers={"Cache-Control": "no-store"})
