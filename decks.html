@@ -108,7 +108,7 @@
   .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .screen { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: inset 0 0 30px rgba(255,45,61,0.12), 0 0 0 3px #e2e4e8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
-  #wave { height: 310px; touch-action: none; }
+  #wave { height: 170px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.08em; }
   .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #fff; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
@@ -212,6 +212,36 @@
   .row { gap: 5px; padding: 0.4rem 8px; }
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
 </style>
+<style>
+  /* library tabs + tiles */
+  .lib { flex: 1 1 0; min-height: 430px; overflow: hidden; }
+  .tabs { display: flex; gap: 4px; padding: 7px 8px; border-bottom: 1px solid #25272c; }
+  .tab { flex: 1 1 auto; padding: 0.42rem 0.2rem; border-radius: 6px; border: 1px solid #2b2d33; background: #15161a; color: var(--c); font: 800 0.66rem 'JetBrains Mono', monospace; cursor: pointer; white-space: nowrap; }
+  .tab i { font-style: normal; font-weight: 500; color: var(--chrome-dim); }
+  .tab:hover { border-color: var(--c); }
+  .tab.on { background: var(--c); border-color: var(--c); color: #0a0a0c; }
+  .tab.on i { color: #0a0a0c; }
+  #list.list { flex: 1 1 0; min-height: 0; max-height: none !important; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 7px; padding: 8px; align-content: start; }
+  #list .empty { grid-column: 1 / -1; }
+  .tile { min-width: 0; border-radius: 8px; border: 1px solid #2b2d33; border-left: 4px solid var(--c); background: #15161a; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .tile:hover { border-color: var(--c); background: #1b1d22; }
+  .tile.playing { border-color: var(--c); box-shadow: 0 0 10px var(--c); }
+  .tmain { display: flex; align-items: center; gap: 7px; width: 100%; height: 44px; padding: 6px 8px 2px; background: none; border: 0; color: var(--chrome); text-align: left; cursor: inherit; touch-action: pan-y; font: 600 0.78rem/1.25 'Inter', sans-serif; }
+  .tp { flex: none; width: 12px; color: var(--c); font-size: 0.7rem; text-align: center; }
+  .tn { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .tfoot { display: flex; gap: 4px; padding: 4px 7px 7px; }
+  .tb { flex: 1 1 auto; padding: 0.32rem 0.25rem; border-radius: 5px; border: 1px solid #1e7f72; background: #0a1a18; color: var(--cyan); font: 800 0.62rem 'JetBrains Mono', monospace; cursor: pointer; }
+  .tb:hover { background: #1e7f72; color: #fff; }
+  .tb.ab { font-size: 0.75rem; }
+  .tb.more { flex: 0 0 30px; border-color: #2b2d33; background: none; color: var(--chrome-dim); }
+  .tb.del { border-color: #8a2a2a; background: #1a0a0a; color: #ff7a6b; }
+  .tb.del:hover { background: #8a2a2a; color: #fff; }
+  .ghost { position: fixed; left: 0; top: 0; z-index: 9000; max-width: 220px; padding: 0.5rem 0.8rem; border-radius: 8px; border: 2px solid; background: #15161a; color: #fff; font: 600 0.8rem 'Inter', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+  body.dragging, body.dragging * { cursor: grabbing !important; }
+  .deck { border-radius: 14px; }
+  body.dragging .deck { outline: 2px dashed rgba(30,127,114,0.8); outline-offset: 4px; }
+  body.dragging .deck.target { outline: 4px solid var(--cyan); background: rgba(60,253,224,0.22); }
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -234,7 +264,7 @@
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main>
-  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then choose a slot and LOAD A / LOAD B puts it on a deck.</span></p>
+  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library. Tap a stem there to hear it, then drag it onto Deck A or Deck B.</span></p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -254,7 +284,7 @@
     <section class="center">
       <div class="screen">
         <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
-        <canvas id="wave" width="1200" height="620"></canvas>
+        <canvas id="wave" width="1200" height="340"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
       </div>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a song here to split it">
@@ -264,6 +294,7 @@
       </div>
       <div class="lib">
         <div class="lib-top"><b>Library <span id="libCount">(0)</span></b><input id="q" type="search" placeholder="Search your stems"></div>
+        <div class="tabs" id="libTabs"></div>
         <div class="list" id="list"></div>
       </div>
       <div class="mixrow">
@@ -314,7 +345,7 @@
   <ol>
     <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
     <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the box under the screen, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
-    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then pick a slot (vocals, drums, bass or instruments) next to a saved stem and press LOAD A or LOAD B to put it on that deck. The slot starts on the stem's own type, but you can change it. This is how you mix stems from different songs.</li>
+    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Pick a tab (vocals, drums, bass or instruments), tap a stem to hear it, then drag it onto Deck A or Deck B. You can also press the A or B button on the stem. It goes to its own channel, so a vocal lands on vocals. This is how you mix stems from different songs.</li>
     <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
     <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
   </ol>
@@ -327,7 +358,7 @@
     <li><b>SYNC</b> matches the deck's tempo to the other deck so the two songs stay together.</li>
     <li><b>Stem faders and mute buttons</b> let you bring each part up, turn it down, or cut it completely. This is how you remove the vocals or keep only the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
-    <li><b>Library</b> lists the stems you saved with SAVE. Choose a slot, then press LOAD A or LOAD B to put the stem on that deck.</li>
+    <li><b>Library</b> holds the stems you saved with SAVE, with a tab for each type and a search box. Tap a stem to hear it and tap again to stop. Drag it onto a deck, or press A or B, to load it. The three dots let you rename, download or delete it.</li>
   </ul>
 
   </details>
@@ -877,79 +908,147 @@
     function end() { drag = null; } wave.addEventListener('pointerup', end); wave.addEventListener('pointercancel', end);
   })();
 
-  /* ---------- library ---------- */
+  /* ---------- library: a tab per stem type, a tile per stem.
+     Tap a tile to hear it, drag it onto a deck (or press A / B) to load it. ---------- */
   var rows = [];
-  var listEl = $('#list');
-  var FOLDERS = [['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
-  var folderOpen = {};
-  function folderOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-  function ib(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title; b.className = 'ib' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; }
-  var prevSrc = null, prevBtn = null;
-  async function preview(r, btn) {
+  var listEl = $('#list'), tabsEl = $('#libTabs');
+  var TABS = [['all', 'ALL', '#3CFDE0'], ['vocals', 'VOCALS', COLOR.vocals], ['drums', 'DRUMS', COLOR.drums], ['bass', 'BASS', COLOR.bass], ['other', 'INSTR.', COLOR.other]];
+  var tab = 'all', menuId = null;
+  function typeOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
+  function nameOf(r) { return r.track_name || ('Stem ' + r.id); }
+  function stemUrl(r, tail) { return '/api/v1/my-stems/' + encodeURIComponent(r.id) + (tail || '') + '?token=' + encodeURIComponent(token); }
+
+  /* preview: one stem at a time; a newer tap always wins over one still loading */
+  var prevSrc = null, prevId = null, prevState = '', prevRun = 0;
+  function markPreview() {
+    Array.prototype.forEach.call(listEl.querySelectorAll('.tile'), function (t) {
+      var on = prevId !== null && t.dataset.id === String(prevId);
+      t.classList.toggle('playing', on);
+      $('.tp', t).innerHTML = on ? (prevState === 'loading' ? '&hellip;' : '&#9632;') : '&#9654;';
+    });
+  }
+  function stopPreview() {
+    prevRun++;
+    if (prevSrc) { prevSrc.onended = null; try { prevSrc.stop(); } catch (e) {} prevSrc = null; }
+    prevId = null; markPreview();
+  }
+  async function preview(r) {
+    var same = prevId === r.id; stopPreview(); if (same) return;
     ensureCtx();
-    if (prevSrc) { var same = prevBtn === btn; try { prevSrc.stop(); } catch (e) {} prevSrc = null; if (prevBtn) prevBtn.innerHTML = '&#9654;'; prevBtn = null; if (same) return; }
-    btn.innerHTML = '&hellip;';
+    var run = prevRun; prevId = r.id; prevState = 'loading'; markPreview();
     try {
-      var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download/' + r.instrument + '?token=' + encodeURIComponent(token));
+      var res = await fetch(stemUrl(r, '/download/' + r.instrument));
       if (!res.ok) throw new Error('x');
       var buf = await ctx.decodeAudioData(await res.arrayBuffer());
-      var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = 0.8; s.connect(g); g.connect(ctx.destination);
-      s.onended = function () { if (prevSrc === s) { prevSrc = null; prevBtn = null; btn.innerHTML = '&#9654;'; } };
-      s.start(); prevSrc = s; prevBtn = btn; btn.innerHTML = '&#9632;';
-    } catch (e) { btn.innerHTML = '&#9654;'; setStatus('Could not preview that stem.'); }
+      if (run !== prevRun) return;
+      var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = 0.8; s.connect(g); g.connect(ctx.destination);
+      s.onended = function () { if (prevSrc === s) stopPreview(); };
+      s.start(); prevSrc = s; prevState = 'playing'; markPreview();
+    } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
   }
-  function addRow(body, r, g) {
-    var row = document.createElement('div'); row.className = 'row';
-    var tag = document.createElement('span'); tag.className = 'ctag'; tag.style.color = g.color; tag.style.borderColor = g.color; tag.textContent = g.label;
-    var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Stem ' + r.id); t.title = r.track_name || '';
-    row.appendChild(tag); row.appendChild(t);
-    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg>', 'Delete this saved stem', 'del', async function () {
-      if (!confirm('Delete "' + (r.track_name || 'this stem') + '"? This cannot be undone.')) return;
-      try {
-        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
-        if (!res.ok) throw new Error('Delete failed');
-        rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'stem') + '.');
-      } catch (err) { setStatus('Could not delete. Try again.'); }
-    }));
-    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Rename', '', async function () {
-      var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
-      try {
-        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_name: nn }) });
-        if (!res.ok) throw new Error('Rename failed');
-        r.track_name = nn; renderList();
-      } catch (err) { setStatus('Could not rename. Try again.'); }
-    }));
-    var pb = ib('&#9654;', 'Play this stem', '', function () { preview(r, pb); }); row.appendChild(pb);
-    row.appendChild(ib('&#8681;', 'Download this stem', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }));
-    var own = ['vocals', 'drums', 'bass'].indexOf(r.instrument) >= 0 ? r.instrument : 'other';
-    var sl = document.createElement('select'); sl.className = 'ld slot'; sl.title = 'Which stem slot to put it in';
-    [['vocals', 'VOCALS'], ['drums', 'DRUMS'], ['bass', 'BASS'], ['other', 'INSTR.']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (o[0] === own) op.selected = true; sl.appendChild(op); });
-    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, sl.value); };
-    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, sl.value); };
-    row.appendChild(sl); row.appendChild(la); row.appendChild(lb);
-    body.appendChild(row);
+  function loadOnto(d, r) { stopPreview(); d.loadStem(r, typeOf(r)); }
+
+  async function renameRow(r) {
+    var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
+    try {
+      var res = await fetch(stemUrl(r), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_name: nn }) });
+      if (!res.ok) throw new Error('Rename failed');
+      r.track_name = nn; menuId = null; renderList();
+    } catch (err) { setStatus('Could not rename. Try again.'); }
+  }
+  async function deleteRow(r) {
+    if (!confirm('Delete "' + nameOf(r) + '"? This cannot be undone.')) return;
+    try {
+      var res = await fetch(stemUrl(r), { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      if (prevId === r.id) stopPreview();
+      rows = rows.filter(function (x) { return x.id !== r.id; }); menuId = null; renderList(); setStatus('Deleted ' + nameOf(r) + '.');
+    } catch (err) { setStatus('Could not delete. Try again.'); }
+  }
+
+  /* drag a tile onto a deck. Pointer events, so it works with a finger as well as a mouse;
+     up and down on a touch screen still scrolls the list, sideways picks the tile up. */
+  function deckAt(x, y) {
+    return [A, B].filter(function (d) { var b = d.el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; })[0] || null;
+  }
+  function makeDraggable(tile, r) {
+    var moved = false;
+    tile.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    tile.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (e.button || (e.target.closest && e.target.closest('.tb'))) return;
+      var x0 = e.clientX, y0 = e.clientY, pid = e.pointerId, ghost = null;
+      function move(ev) {
+        if (ev.pointerId !== pid) return;
+        if (!ghost) {
+          if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 8) return;
+          moved = true;
+          ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.style.borderColor = COLOR[typeOf(r)]; ghost.textContent = nameOf(r);
+          document.body.appendChild(ghost); document.body.classList.add('dragging');
+        }
+        ghost.style.transform = 'translate(' + (ev.clientX + 12) + 'px,' + (ev.clientY + 12) + 'px)';
+        var over = deckAt(ev.clientX, ev.clientY);
+        [A, B].forEach(function (d) { d.el.classList.toggle('target', d === over); });
+      }
+      function end(ev) {
+        if (ev.pointerId !== pid) return;
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+        if (!ghost) return;
+        ghost.remove(); document.body.classList.remove('dragging');
+        [A, B].forEach(function (d) { d.el.classList.remove('target'); });
+        var d = ev.type === 'pointerup' ? deckAt(ev.clientX, ev.clientY) : null;
+        if (d) loadOnto(d, r);
+      }
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    });
+    return function () { return moved; };
+  }
+
+  function tileBtn(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tb ' + (cls || ''); b.innerHTML = html; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; return b; }
+  function makeTile(r) {
+    var ty = typeOf(r), t = document.createElement('div');
+    t.className = 'tile'; t.dataset.id = r.id; t.style.setProperty('--c', COLOR[ty]);
+    var main = document.createElement('button'); main.type = 'button'; main.className = 'tmain'; main.title = nameOf(r) + ' (tap to hear it, drag it onto a deck)';
+    main.innerHTML = '<span class="tp">&#9654;</span><span class="tn"></span>'; $('.tn', main).textContent = nameOf(r);
+    t.appendChild(main);
+    var wasDragged = makeDraggable(t, r);
+    main.onclick = function (e) { if (e.detail && wasDragged()) return; preview(r); };
+    var foot = document.createElement('div'); foot.className = 'tfoot';
+    if (menuId === r.id) {
+      foot.appendChild(tileBtn('RENAME', 'Rename this stem', '', function () { renameRow(r); }));
+      foot.appendChild(tileBtn('&#8681;', 'Download this stem', '', function () { window.location.href = stemUrl(r, '/download'); }));
+      foot.appendChild(tileBtn('DELETE', 'Delete this saved stem', 'del', function () { deleteRow(r); }));
+      foot.appendChild(tileBtn('&times;', 'Close', 'more', function () { menuId = null; renderList(); }));
+    } else {
+      foot.appendChild(tileBtn('A', 'Load onto deck A', 'ab', function () { loadOnto(A, r); }));
+      foot.appendChild(tileBtn('B', 'Load onto deck B', 'ab', function () { loadOnto(B, r); }));
+      foot.appendChild(tileBtn('&bull;&bull;&bull;', 'Rename, download or delete', 'more', function () { menuId = r.id; renderList(); }));
+    }
+    t.appendChild(foot);
+    return t;
   }
   function renderList() {
     var q = ($('#q').value || '').toLowerCase().trim();
-    listEl.innerHTML = '';
-    if (!token) { listEl.innerHTML = '<div class="empty">Log in to browse your saved stems here.</div>'; return; }
-    var saved = rows.filter(function (r) { return !!r.instrument; });
-    var shown = saved.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
-    var cnt = document.getElementById('libCount'); if (cnt) cnt.textContent = '(' + saved.length + ')';
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (saved.length ? 'No match.' : 'No saved stems yet &mdash; hit SAVE on a stem to keep one here.') + '</div>'; return; }
-    FOLDERS.forEach(function (f) {
-      var g = { key: f[0], label: f[1], color: f[2] };
-      var items = shown.filter(function (r) { return folderOf(r) === f[0]; });
-      if (!items.length) return;
-      var open = g.key in folderOpen ? folderOpen[g.key] : true;
-      var head = document.createElement('div'); head.className = 'fhead'; head.style.color = g.color;
-      head.innerHTML = '<span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span><span>' + g.label + '</span><span class="ct">' + items.length + '</span>';
-      var body = document.createElement('div'); body.className = 'fbody' + (open ? '' : ' closed');
-      head.onclick = function () { folderOpen[g.key] = !open; renderList(); };
-      listEl.appendChild(head); listEl.appendChild(body);
-      items.forEach(function (r) { addRow(body, r, g); });
+    var saved = token ? rows.filter(function (r) { return !!r.instrument; }) : [];
+    var found = saved.filter(function (r) { return !q || nameOf(r).toLowerCase().indexOf(q) >= 0; });
+    $('#libCount').textContent = '(' + saved.length + ')';
+    tabsEl.innerHTML = '';
+    TABS.forEach(function (x) {
+      var n = x[0] === 'all' ? found.length : found.filter(function (r) { return typeOf(r) === x[0]; }).length;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (tab === x[0] ? ' on' : ''); b.style.setProperty('--c', x[2]);
+      b.setAttribute('aria-pressed', tab === x[0] ? 'true' : 'false');
+      b.innerHTML = x[1] + ' <i>' + n + '</i>';
+      b.onclick = function () { tab = x[0]; menuId = null; renderList(); listEl.scrollTop = 0; };
+      tabsEl.appendChild(b);
     });
+    var top = listEl.scrollTop; listEl.innerHTML = '';
+    var shown = found.filter(function (r) { return tab === 'all' || typeOf(r) === tab; });
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="empty">' + (!token ? 'Log in to browse your saved stems here.' : !saved.length ? 'No saved stems yet. Press SAVE on a stem to keep one here.' : q ? 'No match.' : 'Nothing saved here yet.') + '</div>';
+      return;
+    }
+    shown.forEach(function (r) { listEl.appendChild(makeTile(r)); });
+    listEl.scrollTop = top; markPreview();
   }
   $('#q').addEventListener('input', renderList);
   async function loadLibrary() {
