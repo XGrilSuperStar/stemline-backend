@@ -213,27 +213,31 @@
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
 </style>
 <style>
-  /* library tabs + tiles */
-  .lib { flex: 1 1 0; min-height: 430px; overflow: hidden; }
-  .tabs { display: flex; gap: 4px; padding: 7px 8px; border-bottom: 1px solid #25272c; }
-  .tab { flex: 1 1 auto; padding: 0.42rem 0.2rem; border-radius: 6px; border: 1px solid #2b2d33; background: #15161a; color: var(--c); font: 800 0.66rem 'JetBrains Mono', monospace; cursor: pointer; white-space: nowrap; }
-  .tab i { font-style: normal; font-weight: 500; color: var(--chrome-dim); }
-  .tab:hover { border-color: var(--c); }
-  .tab.on { background: var(--c); border-color: var(--c); color: #0a0a0c; }
-  .tab.on i { color: #0a0a0c; }
-  #list.list { flex: 1 1 0; min-height: 0; max-height: none !important; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 7px; padding: 8px; align-content: start; }
-  #list .empty { grid-column: 1 / -1; }
-  .tile { min-width: 0; border-radius: 8px; border: 1px solid #2b2d33; border-left: 4px solid var(--c); background: #15161a; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .tile:hover { border-color: var(--c); background: #1b1d22; }
-  .tile.playing { border-color: var(--c); box-shadow: 0 0 10px var(--c); }
-  .tmain { display: flex; align-items: center; gap: 7px; width: 100%; height: 44px; padding: 6px 8px 2px; background: none; border: 0; color: var(--chrome); text-align: left; cursor: inherit; touch-action: pan-y; font: 600 0.78rem/1.25 'Inter', sans-serif; }
+  /* library: four stem buttons, each opens a drop-down */
+  .lib { position: relative; }
+  .lib-tip { margin-left: auto; color: var(--chrome-dim); font: 500 0.7rem 'Inter', sans-serif; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; }
+  .tab { padding: 0.6rem 0.2rem; border-radius: 7px; border: 1px solid var(--c); background: #15161a; color: var(--c); font: 800 0.7rem 'JetBrains Mono', monospace; cursor: pointer; white-space: nowrap; }
+  .tab:hover { background: #22242a; }
+  .tab.on { background: var(--c); color: #0a0a0c; }
+  .ddown { position: absolute; left: -2px; right: -2px; top: calc(100% - 4px); z-index: 20; padding: 8px; border-radius: 0 0 12px 12px; border: 2px solid #2b2d33; border-top: 0; background: #0a0a0c; box-shadow: 0 16px 30px rgba(0,0,0,0.7); }
+  .ddown[hidden] { display: none; }
+  .ddown input { width: 100%; margin-bottom: 6px; background: #15161a; border: 1px solid #2b2d33; border-radius: 6px; color: var(--chrome); padding: 0.4rem 0.6rem; font: 500 0.8rem 'Inter', sans-serif; }
+  #list.list { max-height: 172px !important; overflow-y: auto; }
+  .drop { flex: 1 0 auto; min-height: 210px; display: flex; flex-direction: column; justify-content: center; }
+  #dropMsg { font-size: 1.05rem; line-height: 1.35; }
+  #dropMsg span { font-size: 0.8rem; margin-top: 6px; }
+  #dropNote { font-size: 0.76rem; margin-top: 10px; }
+  .tile { display: flex; align-items: center; gap: 6px; padding-right: 6px; border-bottom: 1px solid #1c1d21; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .tile:hover, .tile.playing { background: #1b1d22; }
+  .tmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 9px 4px; background: none; border: 0; color: var(--chrome); text-align: left; cursor: inherit; touch-action: pan-y; font: 600 0.8rem 'Inter', sans-serif; }
   .tp { flex: none; width: 12px; color: var(--c); font-size: 0.7rem; text-align: center; }
-  .tn { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-  .tfoot { display: flex; gap: 4px; padding: 4px 7px 7px; }
-  .tb { flex: 1 1 auto; padding: 0.32rem 0.25rem; border-radius: 5px; border: 1px solid #1e7f72; background: #0a1a18; color: var(--cyan); font: 800 0.62rem 'JetBrains Mono', monospace; cursor: pointer; }
+  .tn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tfoot { flex: none; display: flex; gap: 4px; }
+  .tb { padding: 0.35rem 0.4rem; border-radius: 5px; border: 1px solid #1e7f72; background: #0a1a18; color: var(--cyan); font: 800 0.62rem 'JetBrains Mono', monospace; cursor: pointer; }
   .tb:hover { background: #1e7f72; color: #fff; }
-  .tb.ab { font-size: 0.75rem; }
-  .tb.more { flex: 0 0 30px; border-color: #2b2d33; background: none; color: var(--chrome-dim); }
+  .tb.ab { min-width: 32px; font-size: 0.75rem; }
+  .tb.more { width: 30px; border-color: #2b2d33; background: none; color: var(--chrome-dim); }
   .tb.del { border-color: #8a2a2a; background: #1a0a0a; color: #ff7a6b; }
   .tb.del:hover { background: #8a2a2a; color: #fff; }
   .ghost { position: fixed; left: 0; top: 0; z-index: 9000; max-width: 220px; padding: 0.5rem 0.8rem; border-radius: 8px; border: 2px solid; background: #15161a; color: #fff; font: 600 0.8rem 'Inter', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
@@ -264,7 +268,7 @@
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main>
-  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library. Tap a stem there to hear it, then drag it onto Deck A or Deck B.</span></p>
+  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library. Open a stem type there, then drag a stem onto Deck A or Deck B.</span></p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -287,15 +291,18 @@
         <canvas id="wave" width="1200" height="340"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
       </div>
+      <div class="lib" id="lib">
+        <div class="lib-top"><b>Library <span id="libCount">(0)</span></b><span class="lib-tip">Pick a stem type</span></div>
+        <div class="tabs" id="libTabs"></div>
+        <div class="ddown" id="libDrop" hidden>
+          <input id="q" type="search" placeholder="Search" aria-label="Search your stems">
+          <div class="list" id="list"></div>
+        </div>
+      </div>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a song here to split it">
         <input type="file" id="file" accept="audio/*,.mp3,.wav" hidden>
         <div id="dropMsg">&#8679; DROP A SONG HERE TO SPLIT IT <span>or click to browse (MP3 or WAV)</span></div>
         <div id="dropNote">Free plan: 5 splits a month. Splitting takes a few minutes.</div>
-      </div>
-      <div class="lib">
-        <div class="lib-top"><b>Library <span id="libCount">(0)</span></b><input id="q" type="search" placeholder="Search your stems"></div>
-        <div class="tabs" id="libTabs"></div>
-        <div class="list" id="list"></div>
       </div>
       <div class="mixrow">
         <div class="xfade">
@@ -344,8 +351,8 @@
   <h3>Quick start</h3>
   <ol>
     <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
-    <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the box under the screen, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
-    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Pick a tab (vocals, drums, bass or instruments), tap a stem to hear it, then drag it onto Deck A or Deck B. You can also press the A or B button on the stem. It goes to its own channel, so a vocal lands on vocals. This is how you mix stems from different songs.</li>
+    <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the red box in the middle of the board, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
+    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. In the Library, press VOCALS, DRUMS, BASS or INSTR. to open its list. Tap a stem to hear it, then drag it onto Deck A or Deck B. You can also press the A or B button on the stem. It goes to its own channel, so a vocal lands on vocals. This is how you mix stems from different songs.</li>
     <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
     <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
   </ol>
@@ -358,7 +365,7 @@
     <li><b>SYNC</b> matches the deck's tempo to the other deck so the two songs stay together.</li>
     <li><b>Stem faders and mute buttons</b> let you bring each part up, turn it down, or cut it completely. This is how you remove the vocals or keep only the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
-    <li><b>Library</b> holds the stems you saved with SAVE, with a tab for each type and a search box. Tap a stem to hear it and tap again to stop. Drag it onto a deck, or press A or B, to load it. The three dots let you rename, download or delete it.</li>
+    <li><b>Library</b> holds the stems you saved with SAVE, with a button for each type. Press one to open its list. Tap a stem to hear it and tap again to stop. Drag it onto a deck, or press A or B, to load it. The three dots let you rename, download or delete it.</li>
   </ul>
 
   </details>
@@ -505,7 +512,7 @@
         try {
           var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(d.chanRow[s]) + '/save-instrument/' + s + '?token=' + encodeURIComponent(token), { method: 'POST' });
           if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.detail || 'Could not save.'); }
-          btn.textContent = 'SAVED'; setStatus('Saved ' + LABEL[s] + ' to your Library.'); loadLibrary();
+          btn.textContent = 'SAVED'; setStatus('Saved. It is under ' + LABEL[s] + ' in your Library.'); loadLibrary();
         } catch (err) { btn.textContent = 'FAILED'; setStatus(err.message || 'Could not save.'); }
         setTimeout(function () { btn.textContent = 'SAVE'; btn.disabled = false; }, 1600);
       });
@@ -908,12 +915,12 @@
     function end() { drag = null; } wave.addEventListener('pointerup', end); wave.addEventListener('pointercancel', end);
   })();
 
-  /* ---------- library: a tab per stem type, a tile per stem.
-     Tap a tile to hear it, drag it onto a deck (or press A / B) to load it. ---------- */
+  /* ---------- library: four stem buttons, each opens a drop-down of that type.
+     Tap a stem to hear it, drag it onto a deck (or press A / B) to load it. ---------- */
   var rows = [];
   var listEl = $('#list'), tabsEl = $('#libTabs');
-  var TABS = [['all', 'ALL', '#3CFDE0'], ['vocals', 'VOCALS', COLOR.vocals], ['drums', 'DRUMS', COLOR.drums], ['bass', 'BASS', COLOR.bass], ['other', 'INSTR.', COLOR.other]];
-  var tab = 'all', menuId = null;
+  var TABS = [['vocals', 'VOCALS', COLOR.vocals], ['drums', 'DRUMS', COLOR.drums], ['bass', 'BASS', COLOR.bass], ['other', 'INSTR.', COLOR.other]];
+  var tab = null, menuId = null;   // tab = the open drop-down, null when closed
   function typeOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
   function nameOf(r) { return r.track_name || ('Stem ' + r.id); }
   function stemUrl(r, tail) { return '/api/v1/my-stems/' + encodeURIComponent(r.id) + (tail || '') + '?token=' + encodeURIComponent(token); }
@@ -946,7 +953,10 @@
       s.start(); prevSrc = s; prevState = 'playing'; markPreview();
     } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
   }
-  function loadOnto(d, r) { stopPreview(); d.loadStem(r, typeOf(r)); }
+  function openDrop(t) { tab = t; menuId = null; $('#q').value = ''; stopPreview(); renderList(); listEl.scrollTop = 0; }
+  document.addEventListener('pointerdown', function (e) { if (tab && !$('#lib').contains(e.target)) openDrop(null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab) openDrop(null); });
+  function loadOnto(d, r) { openDrop(null); d.loadStem(r, typeOf(r)); }
 
   async function renameRow(r) {
     var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
@@ -1034,15 +1044,15 @@
     $('#libCount').textContent = '(' + saved.length + ')';
     tabsEl.innerHTML = '';
     TABS.forEach(function (x) {
-      var n = x[0] === 'all' ? found.length : found.filter(function (r) { return typeOf(r) === x[0]; }).length;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (tab === x[0] ? ' on' : ''); b.style.setProperty('--c', x[2]);
-      b.setAttribute('aria-pressed', tab === x[0] ? 'true' : 'false');
-      b.innerHTML = x[1] + ' <i>' + n + '</i>';
-      b.onclick = function () { tab = x[0]; menuId = null; renderList(); listEl.scrollTop = 0; };
+      var on = tab === x[0], b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (on ? ' on' : ''); b.style.setProperty('--c', x[2]);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      b.innerHTML = x[1] + (on ? ' &#9650;' : ' &#9660;');
+      b.onclick = function () { openDrop(on ? null : x[0]); };
       tabsEl.appendChild(b);
     });
+    $('#libDrop').hidden = !tab; if (!tab) { listEl.innerHTML = ''; return; }
     var top = listEl.scrollTop; listEl.innerHTML = '';
-    var shown = found.filter(function (r) { return tab === 'all' || typeOf(r) === tab; });
+    var shown = found.filter(function (r) { return typeOf(r) === tab; });
     if (!shown.length) {
       listEl.innerHTML = '<div class="empty">' + (!token ? 'Log in to browse your saved stems here.' : !saved.length ? 'No saved stems yet. Press SAVE on a stem to keep one here.' : q ? 'No match.' : 'Nothing saved here yet.') + '</div>';
       return;
