@@ -212,9 +212,17 @@
   .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
   .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
   .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
-  .row select.slot { background: #15161a; color: var(--chrome); border: 1px solid #2b2d33; border-radius: 6px; padding: 0.28rem 0.3rem; font: 700 0.6rem 'JetBrains Mono', monospace; }
   .row { gap: 5px; padding: 0.4rem 8px; }
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
+  .row button.t { flex: 1; min-width: 0; padding: 0.35rem 0.2rem; border: 0; background: none; box-shadow: none; color: var(--chrome); font: 600 0.85rem 'Inter', sans-serif; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row button.t:hover, .row.open button.t { color: var(--c); background: none; }
+  .row.open { border-bottom-color: transparent; background: #15161a; }
+  .extra { display: flex; gap: 5px; padding: 2px 8px 8px; background: #15161a; border-bottom: 1px solid #1c1d21; }
+  .extra input { flex: 1; min-width: 0; background: #0a0a0c; border: 1px solid var(--c); border-radius: 6px; color: var(--chrome); padding: 0.3rem 0.5rem; font: 500 0.8rem 'Inter', sans-serif; }
+  .extra button { padding: 0.3rem 0.45rem; font: 800 0.6rem 'JetBrains Mono', monospace; border: 1px solid #1e7f72; border-radius: 6px; background: #0a1a18; color: var(--cyan); cursor: pointer; }
+  .extra button:hover { background: #1e7f72; color: #fff; }
+  .extra button.del { border-color: #8a2a2a; background: #1a0a0a; color: #ff7a6b; }
+  .extra button.del:hover { background: #8a2a2a; color: #fff; }
 </style>
 </head>
 <body>
@@ -238,7 +246,7 @@
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main>
-  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then choose a slot and LOAD A / LOAD B puts it on a deck.</span></p>
+  <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then press LOAD A or LOAD B to put it on a deck.</span></p>
 
   <div class="fit" id="fit"><div class="board" id="board">
     <!-- DECK A -->
@@ -318,7 +326,7 @@
   <ol>
     <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
     <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the box under the screen, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
-    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then pick a slot (vocals, drums, bass or instruments) next to a saved stem and press LOAD A or LOAD B to put it on that deck. The slot starts on the stem's own type, but you can change it. This is how you mix stems from different songs.</li>
+    <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then press LOAD A or LOAD B next to a saved stem to put it on that deck. It goes to its own fader by itself. This is how you mix stems from different songs.</li>
     <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
     <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
   </ol>
@@ -331,7 +339,7 @@
     <li><b>SYNC</b> matches the deck's tempo to the other deck so the two songs stay together.</li>
     <li><b>Stem faders and mute buttons</b> let you bring each part up, turn it down, or cut it completely. This is how you remove the vocals or keep only the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
-    <li><b>Library</b> lists the stems you saved with SAVE. Choose a slot, then press LOAD A or LOAD B to put the stem on that deck.</li>
+    <li><b>Library</b> lists the stems you saved with SAVE. Press play to hear one, or LOAD A or LOAD B to put it on that deck. Click a stem's name to rename, download or delete it.</li>
   </ul>
 
   </details>
@@ -894,50 +902,63 @@
   function folderOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function ib(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title; b.className = 'ib' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; }
-  var prevSrc = null, prevBtn = null;
-  async function preview(r, btn) {
+  var prevSrc = null;
+  var prevId = null, prevIcon = '', prevRun = 0;   // one preview at a time, a newer tap wins
+  function markPreview() { Array.prototype.forEach.call(listEl.querySelectorAll('button[data-play-id]'), function (b) { b.innerHTML = b.dataset.playId === String(prevId) ? prevIcon : '&#9654;'; }); }
+  function stopPreview() { prevRun++; if (prevSrc) { prevSrc.onended = null; try { prevSrc.stop(); } catch (e) {} prevSrc = null; } prevId = null; markPreview(); }
+  async function preview(r) {
+    var same = prevId === r.id; stopPreview(); if (same) return;
     ensureCtx();
-    if (prevSrc) { var same = prevBtn === btn; try { prevSrc.stop(); } catch (e) {} prevSrc = null; if (prevBtn) prevBtn.innerHTML = '&#9654;'; prevBtn = null; if (same) return; }
-    btn.innerHTML = '&hellip;';
+    var run = prevRun; prevId = r.id; prevIcon = '&hellip;'; markPreview();
     try {
       var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download/' + r.instrument + '?token=' + encodeURIComponent(token));
       if (!res.ok) throw new Error('x');
       var buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      if (run !== prevRun) return;
       var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = 0.8; s.connect(g); g.connect(ctx.destination);
-      s.onended = function () { if (prevSrc === s) { prevSrc = null; prevBtn = null; btn.innerHTML = '&#9654;'; } };
-      s.start(); prevSrc = s; prevBtn = btn; btn.innerHTML = '&#9632;';
-    } catch (e) { btn.innerHTML = '&#9654;'; setStatus('Could not preview that stem.'); }
+      s.onended = function () { if (prevSrc === s) stopPreview(); };
+      s.start(); prevSrc = s; prevIcon = '&#9632;'; markPreview();
+    } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
   }
+  var openId = null;   // the stem whose rename / download / delete panel is open
   function addRow(body, r, g) {
-    var row = document.createElement('div'); row.className = 'row';
-    var tag = document.createElement('span'); tag.className = 'ctag'; tag.style.color = g.color; tag.style.borderColor = g.color; tag.textContent = g.label;
-    var t = document.createElement('div'); t.className = 't'; t.textContent = r.track_name || ('Stem ' + r.id); t.title = r.track_name || '';
-    row.appendChild(tag); row.appendChild(t);
-    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg>', 'Delete this saved stem', 'del', async function () {
-      if (!confirm('Delete "' + (r.track_name || 'this stem') + '"? This cannot be undone.')) return;
-      try {
-        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'DELETE' });
-        if (!res.ok) throw new Error('Delete failed');
-        rows = rows.filter(function (x) { return x.id !== r.id; }); renderList(); setStatus('Deleted ' + (r.track_name || 'stem') + '.');
-      } catch (err) { setStatus('Could not delete. Try again.'); }
-    }));
-    row.appendChild(ib('<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Rename', '', async function () {
-      var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
-      try {
-        var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(r.id) + '?token=' + encodeURIComponent(token), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_name: nn }) });
-        if (!res.ok) throw new Error('Rename failed');
-        r.track_name = nn; renderList();
-      } catch (err) { setStatus('Could not rename. Try again.'); }
-    }));
-    var pb = ib('&#9654;', 'Play this stem', '', function () { preview(r, pb); }); row.appendChild(pb);
-    row.appendChild(ib('&#8681;', 'Download this stem', '', function () { window.location.href = '/api/v1/my-stems/' + encodeURIComponent(r.id) + '/download?token=' + encodeURIComponent(token); }));
-    var own = ['vocals', 'drums', 'bass'].indexOf(r.instrument) >= 0 ? r.instrument : 'other';
-    var sl = document.createElement('select'); sl.className = 'ld slot'; sl.title = 'Which stem slot to put it in';
-    [['vocals', 'VOCALS'], ['drums', 'DRUMS'], ['bass', 'BASS'], ['other', 'INSTR.']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (o[0] === own) op.selected = true; sl.appendChild(op); });
-    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, sl.value); };
-    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, sl.value); };
-    row.appendChild(sl); row.appendChild(la); row.appendChild(lb);
+    var name = r.track_name || ('Stem ' + r.id), open = openId === r.id;
+    var row = document.createElement('div'); row.className = 'row' + (open ? ' open' : ''); row.style.setProperty('--c', g.color);
+    var t = document.createElement('button'); t.type = 'button'; t.className = 't'; t.textContent = name; t.title = name + ' (click to rename, download or delete)';
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    t.onclick = function () { openId = open ? null : r.id; renderList(); };
+    var pb = ib(prevId === r.id ? prevIcon : '&#9654;', 'Play this stem', '', function () { preview(r); }); pb.dataset.playId = r.id;
+    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, g.key); };
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, g.key); };
+    row.appendChild(pb); row.appendChild(t); row.appendChild(la); row.appendChild(lb);
     body.appendChild(row);
+    if (!open) return;
+    var url = '/api/v1/my-stems/' + encodeURIComponent(r.id), tk = '?token=' + encodeURIComponent(token);
+    var ex = document.createElement('div'); ex.className = 'extra'; ex.style.setProperty('--c', g.color);
+    var inp = document.createElement('input'); inp.type = 'text'; inp.value = name; inp.setAttribute('aria-label', 'Rename this stem');
+    async function rename() {
+      var nn = inp.value.trim(); if (!nn || nn === name) return;
+      try {
+        var res = await fetch(url + tk, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_name: nn }) });
+        if (!res.ok) throw new Error('Rename failed');
+        r.track_name = nn; openId = null; renderList(); setStatus('Renamed to ' + nn + '.');
+      } catch (err) { setStatus('Could not rename. Try again.'); }
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rename(); } else if (e.key === 'Escape') { openId = null; renderList(); } });
+    var mk = function (txt, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ld' + cls; b.textContent = txt; b.onclick = fn; ex.appendChild(b); };
+    ex.appendChild(inp);
+    mk('RENAME', '', rename);
+    mk('DOWNLOAD', '', function () { window.location.href = url + '/download' + tk; });
+    mk('DELETE', ' del', async function () {
+      if (!confirm('Delete "' + name + '"? This cannot be undone.')) return;
+      try {
+        var res = await fetch(url + tk, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+        if (prevId === r.id) stopPreview();
+        rows = rows.filter(function (x) { return x.id !== r.id; }); openId = null; renderList(); setStatus('Deleted ' + name + '.');
+      } catch (err) { setStatus('Could not delete. Try again.'); }
+    });
+    body.appendChild(ex);
   }
   function renderList() {
     var q = ($('#q').value || '').toLowerCase().trim();
