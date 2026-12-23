@@ -20,22 +20,22 @@ MORE_GUIDES = [
 <p>The trouble is that plenty of other things sit in the center too. The kick drum, the snare, and the bass guitar often go there as well, so they fade along with the voice. Reverb on the vocal is spread across both channels, so a ghostly echo of the voice stays behind. Mono recordings cannot be processed this way at all, because the two channels are identical and everything cancels. The result is usually thin, hollow, and full of artifacts.</p>
 
 <h2>The modern way: AI stem separation</h2>
-<p>AI separation models do not rely on panning. They learn what a voice looks and sounds like and estimate the vocal as its own track, while the drums, bass, guitar, and everything else stay intact. Because the vocal comes out as a separate stem, you can do either job: mute it for an instrumental, or solo it for an acapella. If you want the background on how this works, read <a href="/guides/how-ai-stem-separation-works">how AI stem separation works</a>.</p>
+<p>AI separation models do not rely on panning. They learn what a voice looks and sounds like and estimate the vocal as its own track, while the drums, bass, and instruments stay intact. Because the vocal comes out as a separate stem, you can do either job: mute it for an instrumental, or solo it for an acapella. If you want the background on how this works, read <a href="/guides/how-ai-stem-separation-works">how AI stem separation works</a>.</p>
 
 <h2>Making an instrumental</h2>
 <ol>
   <li>Upload an MP3 or WAV and let it split into stems.</li>
-  <li>Load all five stems onto the mixer.</li>
-  <li>Mute the vocals channel.</li>
-  <li>Play the song through and listen for leftovers. If you hear a faint echo of the voice, lowering the "other" stem a little or trimming its high end can hide it.</li>
+  <li>The four stems load onto a deck by themselves when the split is done.</li>
+  <li>Press MUTE under VOCALS.</li>
+  <li>Play the song through and listen for leftovers. If you hear a faint echo of the voice, lowering the instruments fader a little can hide it.</li>
 </ol>
 <p>This is the usual approach for karaoke, for practicing a vocal part, and for putting new vocals over an existing backing track.</p>
 
 <h2>Making an acapella</h2>
-<p>Solo the vocals channel, or mute everything else. The isolated voice is handy for mashups, for studying phrasing, and for remixes. An acapella pulled from a finished song will usually carry a trace of reverb tails and a little bleed from loud drums. Those are normal, and they are less noticeable once the acapella sits inside a new mix.</p>
+<p>Press SOLO under VOCALS, or mute everything else. The isolated voice is handy for mashups, for studying phrasing, and for remixes. An acapella pulled from a finished song will usually carry a trace of reverb tails and a little bleed from loud drums. Those are normal, and they are less noticeable once the acapella sits inside a new mix.</p>
 
 <h2>What about backing vocals?</h2>
-<p>Models tend to group lead and backing vocals together in the vocal stem, so muting that channel removes both. Some harmonies and ad-libs that are heavily processed can end up in the "other" stem instead. If a few background voices remain after you mute the vocals, check the "other" channel.</p>
+<p>Models tend to group lead and backing vocals together in the vocal stem, so muting that stem removes both. Some harmonies and ad-libs that are heavily processed can end up in the instruments stem instead. If a few background voices remain after you mute the vocals, check the instruments stem.</p>
 
 <h2>Tips for better results</h2>
 <ul>
@@ -70,27 +70,27 @@ MORE_GUIDES = [
 <p>Our guide to <a href="/guides/mixing-stems-bpm-and-key">BPM and key basics</a> covers how to check and match both.</p>
 
 <h2>Step 2: Split both songs</h2>
-<p>Upload each song and let it separate into stems. Splitting takes time, so do it ahead and keep the results in your library. Then you can load them quickly when you start mixing.</p>
+<p>Upload each song and let it separate into stems. Splitting takes time, so do it ahead and press SAVE under each stem you want to keep in your Library. Then you can load them quickly when you start mixing.</p>
 
 <h2>Step 3: Choose a foundation and a topline</h2>
 <p>Most mashups use one song as the foundation and another as the topline.</p>
 <ul>
-  <li><strong>Foundation:</strong> the drums and bass (and often the guitar or "other" stem) from one song.</li>
+  <li><strong>Foundation:</strong> the drums and bass (and often the instruments stem) from one song.</li>
   <li><strong>Topline:</strong> the vocal from the second song.</li>
 </ul>
-<p>Load the foundation stems onto their channels, then add the vocal. Resist the urge to use everything. Two basslines or two lead vocals at the same time make the mix muddy and confusing.</p>
+<p>Load the foundation stems onto Deck A with LOAD A, then put the vocal on Deck B with LOAD B. Resist the urge to use everything. Two basslines or two lead vocals at the same time make the mix muddy and confusing.</p>
 
 <h2>Step 4: Match tempo and key</h2>
-<p>Bring the vocal and the foundation to the same tempo. Small adjustments sound natural, and large ones start to sound robotic, especially on vocals. Then listen for key clashes. If the vocal sounds off against the chords, shift its pitch by a semitone or two, or shift the foundation instead.</p>
+<p>Songs are matched to 120 BPM when they load, so the vocal and the foundation start at the same speed. If you move one deck's TEMPO slider, press SYNC on the other deck to match it. Then listen for key clashes. The decks do not have a key control, so if the vocal sounds off against the chords, try a different song in a closer key.</p>
 
 <h2>Step 5: Line up the downbeats</h2>
-<p>Even at the same tempo, the two parts need to start on the same beat. Songs are built in phrases of 4, 8, or 16 bars. Start the vocal where one of its phrases begins, and line that up with the start of a phrase in the foundation. If it feels slightly early or late, nudge the stem's start point until the downbeats hit together.</p>
+<p>Even at the same tempo, the two parts need to start on the same beat. Songs are built in phrases of 4, 8, or 16 bars. Start the vocal where one of its phrases begins, and line that up with the start of a phrase in the foundation. If it feels slightly early or late, drag that deck's waves on the screen until the downbeats hit together.</p>
 
-<h2>Step 6: Balance and EQ</h2>
+<h2>Step 6: Balance the levels</h2>
 <ul>
-  <li>Set the gain on each channel so no stem jumps out. Stems from different songs arrive at different loudness.</li>
-  <li>Cut some low end from the vocal so it does not compete with the bass and kick.</li>
-  <li>If the foundation has a prominent midrange part, make a little room by pulling that band down slightly where the vocal sits.</li>
+  <li>Move each stem's fader so nothing jumps out. Stems from different songs arrive at different loudness.</li>
+  <li>Bring the vocal up until every word is clear, then stop.</li>
+  <li>If the instruments crowd the vocal, lower the instruments fader a little.</li>
 </ul>
 
 <h2>Step 7: Add shape</h2>
@@ -100,14 +100,14 @@ MORE_GUIDES = [
 <ul>
   <li><strong>It sounds crowded.</strong> Remove a stem. Fewer parts almost always sound better.</li>
   <li><strong>The vocal sounds robotic.</strong> You stretched or shifted it too far. Pick a different song, or move the other stems toward the vocal instead.</li>
-  <li><strong>It feels off the beat.</strong> The downbeats are misaligned by a fraction. Adjust the start point rather than the tempo.</li>
+  <li><strong>It feels off the beat.</strong> The downbeats are misaligned by a fraction. Drag the waves on the screen rather than changing the tempo.</li>
   <li><strong>The vocal has a watery quality.</strong> That is a separation artifact. It is usually masked once the vocal plays with the rest of the mix.</li>
 </ul>
 
 <h2>A note on rights</h2>
 <p>A mashup is built from other people's recordings. Using it privately or for practice is one thing, but releasing or performing it publicly may require permission from the rights holders. Check the licensing before you share anything widely.</p>
 
-<p>Ready to build one? <a href="/">Open the Stemline101 mixer</a>.</p>
+<p>Ready to build one? <a href="/">Open the Stemline101 decks</a>.</p>
 """,
     },
     {
@@ -134,7 +134,7 @@ MORE_GUIDES = [
   <li><strong>Instrumental only.</strong> Mute the vocals if you want something less intrusive, especially for a work phone.</li>
   <li><strong>Drums and bass.</strong> A rhythmic ringtone that is punchy and easy to notice without any melody.</li>
   <li><strong>Vocal hook on its own.</strong> Solo the vocals to pull out one memorable line for a ringtone that is instantly recognizable.</li>
-  <li><strong>Drop what is distracting.</strong> If a section has a busy guitar part you do not like, mute that stem and keep the rest.</li>
+  <li><strong>Drop what is distracting.</strong> If the guitars or keys in a section are too busy, mute the instruments stem and keep the rest.</li>
 </ul>
 <p>To get these stems, upload the song and let it separate. Our guide to <a href="/guides/how-to-remove-vocals-from-a-song">removing vocals from a song</a> walks through the basics.</p>
 
@@ -170,7 +170,7 @@ MORE_GUIDES = [
         "slug": "dj-techniques-with-stems",
         "short": "DJ techniques",
         "title": "DJ Techniques with Stems: Transitions, Layering, and Bass Swaps",
-        "desc": "Practical DJ techniques using stems: acapella over instrumental, bass swaps with EQ, drum layering, and building energy by adding and removing parts.",
+        "desc": "Practical DJ techniques using stems: acapella over instrumental, bass swaps, drum layering, and building energy by adding and removing parts.",
         "summary": "Practical ways to use stems in a live set: bass swaps, acapella layering, drum loops, and building energy.",
         "body": """
 <h1>DJ Techniques with Stems: Transitions, Layering, and Bass Swaps</h1>
@@ -180,16 +180,16 @@ MORE_GUIDES = [
 <p>Splitting a song takes time, so do it ahead of your set. Build your library with the songs you plan to play, then load stems as you need them. It is also worth checking the tempo and key of the songs you want to blend. Our guide to <a href="/guides/mixing-stems-bpm-and-key">BPM and key basics</a> explains how to match them.</p>
 
 <h2>Technique 1: Acapella over an instrumental</h2>
-<p>This is the classic stem move. Keep the drums, bass, and other parts of the first song running, and bring in the vocal from a second song. It works best when both songs are close in tempo and in compatible keys. Start with the vocal channel's fader down, then bring it up on the first beat of a phrase.</p>
+<p>This is the classic stem move. Keep the drums, bass, and other parts of the first song running, and bring in the vocal from a second song. It works best when both songs are close in tempo and in compatible keys. Start with the vocals fader down, then bring it up on the first beat of a phrase.</p>
 
 <h2>Technique 2: The bass swap</h2>
 <p>When you blend two songs, both basslines playing at once sounds muddy. A bass swap solves that.</p>
 <ol>
-  <li>Bring in the new song with its low EQ turned down, so you hear the drums and top end but not its bass.</li>
+  <li>Bring in the new song with its BASS muted, so you hear the drums and melody but not its bassline.</li>
   <li>Let both songs run together for a phrase or two.</li>
-  <li>At a phrase change, pull the old song's low EQ down and bring the new song's low EQ up at the same time.</li>
+  <li>At a phrase change, mute the old song's BASS and unmute the new song's BASS at the same time.</li>
 </ol>
-<p>With stems, you can do it even more cleanly by muting the old bass stem outright as you open the new one.</p>
+<p>DJs without stems do this with the low EQ knob. Muting the bass stem is cleaner, because it takes out the bassline and leaves the kick drum alone.</p>
 
 <h2>Technique 3: Drum layering</h2>
 <p>Laying the drums from one song under the music of another adds energy or changes the groove. A steady drum stem is also a useful bridge between two songs with different feels: bring in drums from the next song first, so the beat carries you over before the melody changes.</p>
@@ -198,26 +198,26 @@ MORE_GUIDES = [
 <p>Mute the drums for a few bars and let the vocal and the melody hang by themselves, then bring the drums back in on a downbeat. The contrast makes the return of the beat feel bigger. You can also do the opposite and drop the vocal to let the instrumental breathe.</p>
 
 <h2>Technique 5: Building energy by adding parts</h2>
-<p>A simple way to make a set feel like it is going somewhere is to add stems one at a time. Start with drums and bass, add the guitar or "other" stem, and save the vocal for last. Each new element lifts the energy without raising the overall volume.</p>
+<p>A simple way to make a set feel like it is going somewhere is to add stems one at a time. Start with drums and bass, add the instruments stem, and save the vocal for last. Each new element lifts the energy without raising the overall volume.</p>
 
 <h2>Keep the mix clean</h2>
 <ul>
   <li><strong>One bass at a time.</strong> Always.</li>
   <li><strong>One lead vocal at a time.</strong> Two vocals compete unless one is clearly in the background.</li>
-  <li><strong>Watch your levels.</strong> Stems from different songs arrive at different loudness. Set the gain on each channel before you rely on it.</li>
-  <li><strong>Use EQ to carve space.</strong> Roll the lows off a vocal or guitar stem so it does not fight the kick and bass.</li>
+  <li><strong>Watch your levels.</strong> Stems from different songs arrive at different loudness. Check each stem's fader before you rely on it.</li>
+  <li><strong>Leave some space.</strong> Lower or mute the instruments stem when the vocal needs room.</li>
 </ul>
 
 <h2>Phrasing matters</h2>
 <p>Bring new parts in on the first beat of a phrase, usually every 8 or 16 bars. Transitions that land on a phrase boundary sound intentional, and transitions that land mid-phrase sound sloppy even when the tempo is perfectly matched.</p>
 
 <h2>Practice and monitoring</h2>
-<p>A separate headphone output lets you listen to a stem privately before it goes out to the room. Stemline's mixer has a cue output for this, which needs a second audio device to work. Practice your moves at home with a few favorite songs until bringing parts in and out feels automatic.</p>
+<p>A separate headphone output lets you listen to a stem privately before it goes out to the room. The Stemline 101 decks play through one output, so set up your next song before the set and use the waves on the screen to see where it starts. Practice your moves at home with a few favorite songs until bringing parts in and out feels automatic.</p>
 
 <h2>A note on rights</h2>
 <p>Performing mixes built from other people's recordings can require licenses, depending on where and how you play. Venues often hold the licenses for live performances, but check the rules for anything you record, stream, or release.</p>
 
-<p>Ready to practice? <a href="/">Open the Stemline101 mixer</a>.</p>
+<p>Ready to practice? <a href="/">Open the Stemline101 decks</a>.</p>
 """,
     },
     {
@@ -235,7 +235,7 @@ MORE_GUIDES = [
   <li><strong>A drum break:</strong> a section where the drums play alone or nearly alone, usually just a bar or two.</li>
   <li><strong>A vocal phrase:</strong> a short line, a shout, or an ad-lib that has a clear start and end.</li>
   <li><strong>A bass note or riff:</strong> a short pattern that loops cleanly.</li>
-  <li><strong>A texture:</strong> a sustained chord, a sweep, or an ambient sound from the "other" stem.</li>
+  <li><strong>A texture:</strong> a sustained chord, a sweep, or an ambient sound from the instruments stem.</li>
 </ul>
 
 <h2>Step 1: Find the part you want</h2>
@@ -251,7 +251,7 @@ MORE_GUIDES = [
   <li><strong>End on a natural point.</strong> For a loop, end where the pattern would repeat. For a one-shot, let the sound ring out a bit before the cut.</li>
   <li><strong>Avoid clicks.</strong> If you cut in the middle of a loud waveform, you will hear a click. A very short fade in and out on the edges prevents it.</li>
 </ul>
-<p>In Stemline101, you can mark a region on a stem's waveform and save it to a sample library. The <a href="/sampler">sampler page</a> lets you trim it more precisely. Saved samples can be loaded back onto the mixer.</p>
+<p>In Stemline101, use the <a href="/sampler">Sampler page</a>. Load a stem, drag across its waveform to pick a piece, and save it to one of 16 pads. You can trim it, change its pitch, loop it, and play it from the pads or your keyboard.</p>
 
 <h2>Step 4: Make it fit your track</h2>
 <ul>
@@ -285,13 +285,13 @@ MORE_GUIDES = [
 <p class="lede">One of the best uses of stems has nothing to do with remixing. If you play bass, guitar, drums, or sing, you can take your own part out of a song and play it yourself with the rest of the band behind you.</p>
 
 <h2>The basic idea</h2>
-<p>Upload a song you want to learn, let it split into stems, and mute the channel for your instrument. Everything else keeps playing, so you get a backing track made from the real recording, not a generic one.</p>
+<p>Upload a song you want to learn, let it split into stems, and mute the stem with your instrument in it. Everything else keeps playing, so you get a backing track made from the real recording, not a generic one.</p>
 
 <h2>By instrument</h2>
 <ul>
   <li><strong>Bass players:</strong> mute the bass stem and lock in with the drums. This is a good way to work on feel and timing, since the kick and bass are meant to move together.</li>
-  <li><strong>Guitarists:</strong> mute the guitar stem and play the parts yourself. If the song has both rhythm and lead guitar, check the "other" stem as well, since some parts can land there.</li>
-  <li><strong>Drummers:</strong> mute the drums and play along to the bass, guitar, and vocals. It is a great way to practice keeping steady time when you have no click track.</li>
+  <li><strong>Guitarists and keyboard players:</strong> mute the instruments stem and play the parts yourself. Guitars, keys, and synths share that stem, so they all drop out together.</li>
+  <li><strong>Drummers:</strong> mute the drums and play along to the bass, instruments, and vocals. It is a great way to practice keeping steady time when you have no click track.</li>
   <li><strong>Singers:</strong> mute the vocals for a karaoke-style backing track, or keep them quiet in the background as a guide while you learn the melody. Our guide to <a href="/guides/how-to-remove-vocals-from-a-song">removing vocals</a> has more.</li>
 </ul>
 
@@ -299,10 +299,10 @@ MORE_GUIDES = [
 <p>Soloing a stem is also a way to hear what a player is doing. Solo the bass to catch the exact notes, or solo the drums to work out a fill. Hearing the part alone is much easier than trying to pick it out of a full mix. Then alternate: listen to the isolated part, play it yourself, and then play along with the full band.</p>
 
 <h2>Slow it down</h2>
-<p>A hard passage is easier to learn at a slower speed. Lower the tempo until you can play it cleanly, then gradually speed it back up. Use a tempo control that keeps the pitch the same, so the song stays in tune with your instrument while it slows down. Stemline's mixer has a tempo control and a key lock for this.</p>
+<p>A hard passage is easier to learn at a slower speed. Lower the TEMPO slider until you can play it cleanly, then gradually speed it back up. On the Stemline 101 decks the pitch drops as the song slows down, so use it to learn the rhythm and the fingering. To stay in tune with the song, load the stem you downloaded into a music program that can slow it down without changing the pitch.</p>
 
 <h2>Change the key to suit you</h2>
-<p>If a song sits too high for your voice or in an awkward key for your instrument, shift the pitch by a few semitones until it feels comfortable. Moving a song down a step or two is a common way for singers to find the right range.</p>
+<p>If a song sits too high for your voice or in an awkward key for your instrument, download the stems and shift the pitch by a few semitones in a music program until it feels comfortable. The Stemline 101 decks do not have a key control. Moving a song down a step or two is a common way for singers to find the right range.</p>
 
 <h2>A simple practice routine</h2>
 <ol>

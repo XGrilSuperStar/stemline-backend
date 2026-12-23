@@ -110,7 +110,7 @@ INDEX_BODY = """
 </div>
 <div class="card">
   <h2><a href="/guides/getting-cleaner-stems">How to Get Cleaner Stems from Any Song</a></h2>
-  <p>Practical tips on source files, dense mixes, and mixer settings that reduce bleed and artifacts.</p>
+  <p>Practical tips on source files, dense mixes, and small level changes that reduce bleed and artifacts.</p>
 </div>
 """
 
@@ -156,7 +156,7 @@ WHAT_ARE_STEMS_BODY = """
 <p>Separating a song does not change who owns it. Use stems from music you own or have permission to use, and check the licensing before you release or perform anything built from someone else's recording.</p>
 
 <h2>Try it</h2>
-<p>Stemline101 splits a track into five stems (vocals, drums, bass, guitar, and other) and lets you mix stems from different songs on one board. <a href="/">Open the mixer</a>.</p>
+<p>Stemline101 splits a track into four stems (vocals, drums, bass, and instruments) and lets you mix stems from different songs on two decks. <a href="/">Open the decks</a>.</p>
 """
 
 AI_SEPARATION_BODY = """
@@ -182,14 +182,14 @@ AI_SEPARATION_BODY = """
 <h2>Why results are good but not perfect</h2>
 <p>The model is estimating, not recovering. The original stems are gone for good once a song is mixed, so the output is the model's best reconstruction. That is why you may hear:</p>
 <ul>
-  <li><strong>Bleed:</strong> a faint trace of drums in the vocal stem, or a ghost of the vocal in the "other" stem.</li>
+  <li><strong>Bleed:</strong> a faint trace of drums in the vocal stem, or a ghost of the vocal in the instruments stem.</li>
   <li><strong>Artifacts:</strong> a slightly watery or phasey quality, most noticeable on isolated vocals and cymbals.</li>
-  <li><strong>Misplaced sounds:</strong> a keyboard or synth part landing in the "other" stem when you expected it elsewhere, because the model has to decide where a sound belongs.</li>
+  <li><strong>Misplaced sounds:</strong> a synth bass landing in the instruments stem when you expected it in the bass, because the model has to decide where a sound belongs.</li>
 </ul>
 <p>Dense mixes, heavy reverb, and instruments that sound alike are the hardest cases.</p>
 
 <h2>Why it takes a while</h2>
-<p>Separation models are large and do a lot of math for every second of audio. Longer songs take longer, and processing is faster on a graphics card (GPU) than on a regular processor. That is why splitting a full track can take a minute or more rather than a moment.</p>
+<p>Separation models are large and do a lot of math for every second of audio. Longer songs take longer, and processing is faster on a graphics card (GPU) than on a regular processor. That is why splitting a full track can take a few minutes rather than a moment.</p>
 
 <h2>What to expect in practice</h2>
 <p>Modern separation is good enough for DJ sets, practice, remixing, and sampling, especially when the stems sit in a full mix with other parts. It is less suited to situations where you need studio-clean isolated tracks. If you want to get the best results, read our tips on <a href="/guides/getting-cleaner-stems">getting cleaner stems</a>.</p>
@@ -227,8 +227,8 @@ MIXING_BODY = """
 <ul>
   <li><strong>Pick one bass.</strong> Two bass lines at once fight for the same low frequencies and turn muddy.</li>
   <li><strong>Pick one lead.</strong> Two lead vocals compete unless one is clearly in the background.</li>
-  <li><strong>Use EQ to make room.</strong> Roll off some low end on a vocal or guitar stem so it does not collide with the bass and drums.</li>
-  <li><strong>Balance the levels.</strong> Stems from different songs come at different loudness. Adjust the gain on each channel until they sit together.</li>
+  <li><strong>Make room.</strong> Lower the instruments fader a little when the vocal comes in. If you finish the mix in a music program, use its EQ to roll some low end off the vocal.</li>
+  <li><strong>Balance the levels.</strong> Stems from different songs come at different loudness. Move each stem's fader until they sit together.</li>
 </ul>
 
 <h2>A simple workflow</h2>
@@ -236,12 +236,12 @@ MIXING_BODY = """
   <li>Choose two songs with similar tempos or half-time and double-time relationships.</li>
   <li>Split both into stems.</li>
   <li>Load the drums and bass from the first song and the vocal from the second.</li>
-  <li>Match the tempo, then shift the key if the vocal clashes.</li>
-  <li>Set where each stem starts, check the downbeats, and adjust the levels and EQ.</li>
+  <li>Match the tempo. If the vocal clashes, try a song in a closer key.</li>
+  <li>Check that the downbeats line up, then adjust the levels.</li>
 </ol>
 
 <h2>Doing this in Stemline101</h2>
-<p>The mixer has a master tempo control, a key control with Key Lock, per-channel EQ and gain, and a +CUE button that sets where an individual stem starts playing. <a href="/">Open the mixer</a> and try loading stems from two different songs. If your stems sound rough, our guide to <a href="/guides/getting-cleaner-stems">getting cleaner stems</a> can help.</p>
+<p>Songs are matched to 120 BPM when they load, so two songs start out at the same speed. Press SYNC to line a deck's beat up with the other deck, and drag the waves on the screen to choose where each deck starts. The TEMPO slider changes a deck's speed, and its pitch moves with it. There is no separate key control, so pick songs whose keys already fit. <a href="/">Open the decks</a> and try loading stems from two different songs. If your stems sound rough, our guide to <a href="/guides/getting-cleaner-stems">getting cleaner stems</a> can help.</p>
 """
 
 CLEANER_BODY = """
@@ -264,14 +264,14 @@ CLEANER_BODY = """
 </ul>
 
 <h2>Expect some bleed</h2>
-<p>A little leakage between stems is normal. A faint hi-hat in the vocal stem or a trace of vocal in the "other" stem is the model making a judgement call, not a sign that something went wrong. Our guide to <a href="/guides/how-ai-stem-separation-works">how AI stem separation works</a> explains why.</p>
+<p>A little leakage between stems is normal. A faint hi-hat in the vocal stem or a trace of vocal in the instruments stem is the model making a judgement call, not a sign that something went wrong. Our guide to <a href="/guides/how-ai-stem-separation-works">how AI stem separation works</a> explains why.</p>
 
-<h2>Clean up with the mixer</h2>
+<h2>Hide what is left</h2>
 <ul>
-  <li><strong>Use EQ to hide bleed.</strong> If a bass stem has a bit of cymbal hiss, pull the high band down. If a vocal has low rumble, pull the low band down.</li>
+  <li><strong>Mute what you do not need.</strong> Every stem you leave out takes its bleed with it. If you download a stem into a music program, its EQ can also trim cymbal hiss from a bass stem or low rumble from a vocal.</li>
   <li><strong>Let the full mix mask it.</strong> Bleed is far less noticeable when the stem plays alongside the others than when it is soloed. Judge a stem in context, not just on its own.</li>
-  <li><strong>Lower the stem slightly</strong> if its artifacts stand out. A small gain reduction often hides them.</li>
-  <li><strong>Check the "other" stem.</strong> Instruments like keys, strings, and effects can end up there. Listen to it before you decide a part is missing.</li>
+  <li><strong>Lower the stem slightly</strong> if its artifacts stand out. Pulling its fader down a little often hides them.</li>
+  <li><strong>Check the instruments stem.</strong> Guitars, keys, strings, and effects all end up there. Listen to it before you decide a part is missing.</li>
 </ul>
 
 <h2>Pick the right stems for the job</h2>
@@ -328,7 +328,7 @@ async def guide_mixing_stems():
 async def guide_cleaner_stems():
     return render(
         "How to Get Cleaner Stems from Any Song",
-        "Practical tips on source files, dense mixes, and mixer settings that reduce bleed and artifacts in separated stems.",
+        "Practical tips on source files, dense mixes, and small level changes that reduce bleed and artifacts in separated stems.",
         "/guides/getting-cleaner-stems",
         CLEANER_BODY,
     )
