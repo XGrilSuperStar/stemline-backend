@@ -13,7 +13,7 @@ ADMIN_USERS_HTML = r"""<!DOCTYPE html>
 </style>
 </head>
 <body>
-<a href="/">Back to Stemline101</a>
+<a href="/">Back to Stemline101</a> &nbsp;|&nbsp; <a href="/admin/reviews">Reviews</a>
 <h1>Signups</h1>
 <p id="msg">Loading...</p>
 <div id="list"></div>
@@ -26,7 +26,7 @@ ADMIN_USERS_HTML = r"""<!DOCTYPE html>
     if (res.status === 401 || res.status === 403) { msg.textContent = 'Log in with your admin account first, then reload.'; return; }
     if (!res.ok) throw new Error();
     var users = (await res.json()).users;
-    msg.textContent = users.length + ' accounts';
+    msg.textContent = users.length + ' accounts, ' + users.filter(function (u) { return u.premium; }).length + ' Premium';
     users.forEach(function (u) {
       var row = document.createElement('div'), name = document.createElement('div'), info = document.createElement('small');
       row.className = 'user';
