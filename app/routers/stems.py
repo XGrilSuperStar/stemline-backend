@@ -18,6 +18,7 @@ from app.core.security import effective_is_premium, get_current_user
 from app.core.storage import is_r2_key, r2_delete, r2_download_bytes, r2_upload_bytes
 from app.models import Stem, User
 from app.services.bass import _bass_engine2_enabled, _bass_engine2_job
+from app.services.merge import merge_stems
 from app.services.split_job import run_split_job
 from app.services.tempo import _BPM_CACHE, _detect_bpm, _stretch_to_bpm
 
@@ -269,10 +270,12 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/api/v1/my-stems/{stem_id}/save-instrument/{instrument}")
-def save_stem_instrument(stem_id: int, instrument: str, token: str = None, db: Session = Depends(get_db)):
+def save_stem_instrument(stem_id: int, instrument: str, token: str = None, with_guitar: bool = False, db: Session = Depends(get_db)):
     # Pulls one instrument's wav out of an existing split's zip and saves it
     # as its own standalone stem row, so a mixer channel can be kept without
     # having to keep the whole 6-stem bundle.
+    # The decks play guitar and other together as one Instruments stem, so they
+    # pass with_guitar to keep both parts in the save.
     user_id = get_current_user(token)
     try:
         if instrument not in STEM_INSTRUMENTS:
@@ -298,13 +301,20 @@ def save_stem_instrument(stem_id: int, instrument: str, token: str = None, db: S
             if not match:
                 raise HTTPException(status_code=404, detail=f"No {instrument} track in this split.")
             audio_bytes = zf.read(match)
+            label = instrument.capitalize()
+            if instrument == "other" and with_guitar:
+                label = "Instruments"
+                guitar = next((n for e in (".mp3", ".wav") for n in names if n.lower().endswith("guitar" + e)), None)
+                if guitar:
+                    audio_bytes = merge_stems(audio_bytes, ext, zf.read(guitar), guitar.rsplit(".", 1)[-1].lower())
+                    ext = "mp3"
 
         r2_key = f"instruments/{stem_id}_{instrument}_{secrets.token_hex(4)}.{ext}"
         r2_upload_bytes(r2_key, audio_bytes)
 
         new_row = Stem(
             user_id=user_id,
-            track_name=f"{stem_row.track_name} ({instrument.capitalize()})",
+            track_name=f"{stem_row.track_name} ({label})",
             zip_path=r2_key,
             instrument=instrument,
             parent_stem_id=stem_row.id
