@@ -1250,6 +1250,11 @@
     try {
       fetch('/api/v1/me?token=' + encodeURIComponent(localStorage.getItem(KEY))).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d) { try { localStorage.removeItem(KEY); } catch (e) {} btn.textContent = 'Log in'; return; }
+        if (d.is_admin && !document.getElementById('navAdmin')) {
+          var ad0 = document.createElement('a');
+          ad0.id = 'navAdmin'; ad0.href = '/admin/users'; ad0.textContent = 'Admin'; ad0.style.color = '#3CFDE0';
+          btn.parentNode.insertBefore(ad0, btn);
+        }
         var t = document.getElementById('authTier');
         if (d.show_ads === false) { var ad = document.getElementById('adSlot'); if (ad) ad.style.display = 'none'; }
         t.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS';
