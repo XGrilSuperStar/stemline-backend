@@ -108,7 +108,7 @@
   .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .screen { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: inset 0 0 30px rgba(255,45,61,0.12), 0 0 0 3px #e2e4e8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
-  #wave { height: 310px; touch-action: none; }
+  #wave { height: 155px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.08em; }
   .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #fff; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
@@ -202,7 +202,11 @@
   .fhead .ct { color: var(--chrome-dim); font-weight: 500; margin-left: auto; }
   .fbody.closed { display: none; }
   .strip .mute.save { border-color: #1e7f72; color: #0a6b5e; }
-  .list { max-height: 330px !important; }
+  .lib { flex: 1 1 auto; }
+  .list { flex: 1 1 0; min-height: 170px; max-height: none !important; }
+  .drop { min-height: 104px; display: flex; flex-direction: column; justify-content: center; }
+  #dropMsg { font-size: 0.95rem; }
+  #dropMsg span, #dropNote { font-size: 0.74rem; }
   .mixrow { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; align-items: stretch; }
   .mixrow .master { display: flex; flex-direction: column; justify-content: center; }
   .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
@@ -254,7 +258,7 @@
     <section class="center">
       <div class="screen">
         <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
-        <canvas id="wave" width="1200" height="620"></canvas>
+        <canvas id="wave" width="1200" height="310"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
       </div>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a song here to split it">
@@ -798,19 +802,24 @@
   var wave = $('#wave'), over = $('#over');
   var WINDOW = 8;    // seconds shown either side-to-side on the zoomed wave
   var LANES = [['vocals', '#ff5540', 'VOC'], ['drums', '#ffa022', 'DRM'], ['bass', '#2fe08a', 'BAS'], ['other', '#3ab6ff', 'INST']];
+  var waveSplit = 0.5;   // where deck B starts on the screen, 0 to 1
+  function lanesOf(d) { return d.speaks ? LANES.filter(function (l) { return d.speaks[l[0]]; }) : []; }
   function drawWaves() {
     var g = wave.getContext('2d'), W = wave.width, H = wave.height;
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    [[A, 0], [B, 1]].forEach(function (x) {
-      var d = x[0], i = x[1], top = i * (H / 2), h = H / 2, lh = h / 4;
-      if (!d.speaks) {
+    // only loaded stems get a row, and every row is the same height, so waves stay as tall as they can
+    var la = lanesOf(A), lb = lanesOf(B), na = la.length || (lb.length ? 0.6 : 1), nb = lb.length || (la.length ? 0.6 : 1);
+    waveSplit = na / (na + nb);
+    [[A, 0, H * waveSplit, la], [B, H * waveSplit, H * (1 - waveSplit), lb]].forEach(function (x) {
+      var d = x[0], top = x[1], h = x[2], lanes = x[3], lh = h / (lanes.length || 1);
+      if (!lanes.length) {
         g.fillStyle = '#444'; g.font = '700 22px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side + ' EMPTY', 16, top + h / 2 + 8);
         return;
       }
       var pos = d.position(), cur = d.curRate();
       var t0 = pos - WINDOW / 2 * cur, span = WINDOW * cur, beat = 60 / BASE_BPM, ph = d.phi || 0;
       var anySolo = STEMS.some(function (k) { return d.solo[k]; });
-      LANES.forEach(function (l, li) {
+      lanes.forEach(function (l, li) {
         var s = l[0], ltop = top + li * lh, lmid = ltop + lh / 2, arr = d.speaks[s];
         g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(0, ltop + lh); g.lineTo(W, ltop + lh); g.stroke();
@@ -839,7 +848,7 @@
     g.strokeStyle = '#fff'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+    g.beginPath(); g.moveTo(0, H * waveSplit); g.lineTo(W, H * waveSplit); g.stroke();
   }
   function drawOverview() {
     var g = over.getContext('2d'), W = over.width, H = over.height;
@@ -865,7 +874,7 @@
   (function () {
     var drag = null;
     wave.addEventListener('pointerdown', function (e) {
-      var r = wave.getBoundingClientRect(), d = (e.clientY - r.top) / r.height < 0.5 ? A : B;
+      var r = wave.getBoundingClientRect(), d = (e.clientY - r.top) / r.height < waveSplit ? A : B;
       if (!d.duration) return;
       wave.setPointerCapture(e.pointerId); drag = { d: d, x: e.clientX, p: d.position() };
     });
