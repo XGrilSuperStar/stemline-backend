@@ -369,27 +369,6 @@
   .browser .lib { padding-right: 4px; }
 
   /* ===== site header/footer: same as the landing page ===== */
-  .site-nav { --amber: #E7A33E; --cyan: #3CFDE0; justify-content: flex-start; line-height: normal; }
-  .site-nav { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; padding: 0.7rem 1.5rem; background: linear-gradient(180deg, #1d1d21, #121214); border-bottom: 1px solid rgba(216,220,226,0.14); }
-  .site-nav .brand { display: inline-flex; align-items: center; gap: 10px; }
-  .site-nav .brand .mark { width: 38px; height: 38px; display: block; }
-  .site-nav .brand { font: 800 1.35rem 'Big Shoulders Stencil', sans-serif; letter-spacing: 0.05em; color: var(--chrome); text-decoration: none; }
-  .site-nav nav { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-left: auto; }
-  .site-nav nav a { font: 600 0.8rem 'Inter', sans-serif; color: var(--chrome-dim); text-decoration: none; }
-  .site-nav nav a:hover { color: var(--amber); }
-  .site-nav nav a.here { color: var(--amber); border-bottom: 2px solid var(--amber); }
-  /* ---------- phones: header links live behind one Menu button ---------- */
-  #menuBtn { display: none; }
-  @media (max-width: 760px), (min-width: 560px) and (max-height: 500px) and (pointer: coarse) {
-    .site-nav { gap: 0 10px; padding: 0.5rem 0.8rem; }
-    .site-nav .brand { font-size: 1.1rem; } .site-nav .brand .mark { width: 32px; height: 32px; }
-    .site-nav nav { display: contents; }
-    .site-nav nav > * { order: 5; display: none !important; }
-    .site-nav nav > #authBtn { order: 2; display: flex !important; align-items: center; min-height: 44px; margin-left: auto; padding: 0 6px; font-size: 0.9rem; }
-    #menuBtn { order: 3; display: block; min-height: 44px; padding: 0 14px; border: 1px solid var(--cyan); border-radius: 8px; background: #0a1a18; color: var(--cyan); font: 700 0.9rem 'Inter', sans-serif; cursor: pointer; }
-    .site-nav.open nav > a:not(#authBtn):not(#navAdmin) { display: flex !important; align-items: center; flex: 0 0 calc(50% - 5px); min-height: 46px; padding: 0 8px; border-bottom: 1px solid rgba(216,220,226,0.12); font-size: 0.95rem; color: var(--chrome); }
-    .site-nav.open nav > a.here { color: var(--amber); }
-  }
   .page-head { margin: 0 0 1rem; }
   footer.site-footer { padding: 3rem 2.5rem; text-align: center; color: rgba(237,227,206,0.4); font-size: 0.82rem; border-top: 1px solid rgba(237,227,206,0.08); font-family: 'JetBrains Mono', monospace; margin-top: 2rem; }
   @media (max-width: 700px) { footer.site-footer { padding: 2rem 1rem; } }
@@ -411,32 +390,7 @@
      crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="site-nav">
-  <a class="brand" href="/"><svg class="mark" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="30" y1="110" x2="190" y2="110"><stop offset="0%" stop-color="#FFB020"/><stop offset="100%" stop-color="#3CFDE0"/></linearGradient></defs><circle cx="110" cy="110" r="98" fill="#0E1013"/><circle cx="110" cy="110" r="98" fill="none" stroke="#3ab6ff" stroke-width="4" opacity="0.6"/><g stroke="url(#wg)" stroke-width="10" stroke-linecap="round" fill="none"><line x1="40" y1="110" x2="40" y2="110"/><line x1="60" y1="90" x2="60" y2="130"/><line x1="80" y1="65" x2="80" y2="155"/><line x1="100" y1="100" x2="100" y2="120"/><line x1="120" y1="45" x2="120" y2="175"/><line x1="140" y1="80" x2="140" y2="140"/><line x1="160" y1="95" x2="160" y2="125"/><line x1="180" y1="105" x2="180" y2="115"/></g></svg><span>STEMLINE 101</span></a>
-  <nav>
-    <a href="/#how-to-use">How to use</a>
-    <a href="/">Decks</a>
-    <a href="/sampler" class="here">Sampler</a>
-    <a href="/notation-viewer">Sheet music</a>
-    <a href="/audio-to-midi">Audio to MIDI</a>
-    <a href="/guides">Guides</a>
-    <a href="/#pricing">Pricing</a>
-    <a href="/about">About</a>
-    <a href="/faq">FAQ</a>
-    <a href="/contact">Contact</a>
-    <span id="authTier" style="font:600 0.75rem 'JetBrains Mono',monospace;color:var(--chrome-dim);display:none"></span>
-    <a href="/#login" id="authBtn" style="color:var(--amber)">Log in</a>
-  </nav>
-  <button type="button" id="menuBtn" aria-expanded="false">Menu</button>
-</header>
-<script>
-(function () {
-  var h = document.querySelector('.site-nav'), b = document.getElementById('menuBtn');
-  function set(o) { h.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.textContent = o ? 'Close' : 'Menu'; }
-  b.addEventListener('click', function () { set(!h.classList.contains('open')); });
-  h.querySelector('nav').addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
-})();
-</script>
+<!-- SITE_HEADER -->
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
 
 <main class="studio">
@@ -1209,16 +1163,7 @@
 (function () {
   try {
     var t = localStorage.getItem('soundlounge101_token'); if (!t) return;
-    var btn = document.getElementById('authBtn'); btn.textContent = 'Log out';
-    btn.addEventListener('click', function (e) { e.preventDefault(); localStorage.removeItem('soundlounge101_token'); location.reload(); });
     fetch('/api/v1/me?token=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && 'is_premium' in d) {
-        var tier = document.getElementById('authTier');
-        tier.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS'; tier.style.display = '';
-      }
-      if (d && d.is_admin) {
-        var ad0 = document.createElement('a'); ad0.id = 'navAdmin'; ad0.href = '/admin/users'; ad0.textContent = 'Admin'; ad0.style.color = '#3CFDE0'; btn.parentNode.insertBefore(ad0, btn);
-      }
       if (d && d.show_ads === false) { var a = document.getElementById('adSlot'); if (a) a.style.display = 'none'; }
     }).catch(function () {});
   } catch (e) {}

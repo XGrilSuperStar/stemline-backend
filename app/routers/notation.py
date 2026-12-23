@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.content.header import page_file
 from app.core.config import NOTATION_ENABLED
 from app.core.database import get_db
 from app.core.security import effective_is_premium, get_current_user
@@ -189,7 +190,7 @@ async def hum_to_notes(file: UploadFile = File(...), token: str = None, db: Sess
 async def audio_to_midi_page():
     if not NOTATION_ENABLED:
         raise HTTPException(status_code=404, detail="Not Found")
-    return FileResponse("hum_to_notes.html", media_type="text/html")
+    return page_file("hum_to_notes.html", "/audio-to-midi")
 
 @router.get("/hum-to-notes")
 async def hum_to_notes_old_address():
@@ -199,7 +200,7 @@ async def hum_to_notes_old_address():
 
 @router.get("/sampler", response_class=HTMLResponse)
 async def sampler_page():
-    return FileResponse("sampler.html", media_type="text/html")
+    return page_file("sampler.html", "/sampler")
 
 @router.get("/decks", response_class=HTMLResponse)
 async def decks_page():
@@ -209,4 +210,4 @@ async def decks_page():
 async def notation_viewer():
     if not NOTATION_ENABLED:
         raise HTTPException(status_code=404, detail="Not Found")
-    return FileResponse("notation_viewer.html", media_type="text/html")
+    return page_file("notation_viewer.html", "/notation-viewer")

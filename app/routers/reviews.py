@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.content.admin_reviews import ADMIN_REVIEWS_HTML
+from app.content.header import with_menu
 from app.core.database import get_db
 from app.core.security import get_current_user, require_admin
 from app.models import Review
@@ -191,4 +192,4 @@ def admin_reviews_page():
     # The page itself is just HTML and shows nothing on its own. Every
     # review it displays comes from the admin API above, which checks the
     # logged-in account is the admin.
-    return HTMLResponse(content=ADMIN_REVIEWS_HTML, headers={"Cache-Control": "no-store"})
+    return HTMLResponse(content=with_menu(ADMIN_REVIEWS_HTML), headers={"Cache-Control": "no-store"})

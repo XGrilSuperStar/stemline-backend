@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 
+from app.content.header import with_menu
 from guides_more import MORE_GUIDES
 
 router = APIRouter()
@@ -81,12 +82,13 @@ _MORE_CARDS = "".join(
 
 
 def render(title, desc, path, body):
-    return (
+    return with_menu(
         BASE.replace("%%MOREGUIDES%%", _MORE_LINKS)
         .replace("%%TITLE%%", title)
         .replace("%%DESC%%", desc)
         .replace("%%PATH%%", path)
-        .replace("%%BODY%%", body)
+        .replace("%%BODY%%", body),
+        "/guides",
     )
 
 

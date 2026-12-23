@@ -4,6 +4,7 @@ import os
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
+from app.content.header import page_file, with_menu
 from app.content.legal import PRIVACY_HTML, TERMS_HTML
 from app.content.site import ABOUT_HTML, CONTACT_EMAIL, CONTACT_HTML, FAQ_HTML
 from app.core.config import NOTATION_ENABLED
@@ -115,27 +116,27 @@ def health():
 
 @router.get("/terms", response_class=HTMLResponse)
 async def terms_of_service():
-    return TERMS_HTML
+    return with_menu(TERMS_HTML)
 
 @router.get("/privacy", response_class=HTMLResponse)
 async def privacy_policy():
-    return PRIVACY_HTML
+    return with_menu(PRIVACY_HTML)
 
 @router.get("/about", response_class=HTMLResponse)
 async def about_page():
-    return ABOUT_HTML
+    return with_menu(ABOUT_HTML, "/about")
 
 @router.get("/faq", response_class=HTMLResponse)
 async def faq_page():
-    return FAQ_HTML
+    return with_menu(FAQ_HTML, "/faq")
 
 @router.get("/reviews", response_class=HTMLResponse)
 async def reviews_page():
-    return FileResponse("reviews_page.html", media_type="text/html")
+    return page_file("reviews_page.html")
 
 @router.get("/contact", response_class=HTMLResponse)
 async def contact_page():
-    return CONTACT_HTML.replace("%%EMAIL%%", CONTACT_EMAIL)
+    return with_menu(CONTACT_HTML.replace("%%EMAIL%%", CONTACT_EMAIL), "/contact")
 
 @router.get("/robots.txt", response_class=Response)
 async def robots_txt():

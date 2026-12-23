@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.content.header import with_menu
 from app.content.admin_users import ADMIN_USERS_HTML
 from app.core.database import get_db
 from app.core.security import get_current_user, is_admin_user, require_admin
@@ -147,4 +148,4 @@ def admin_users(token: str = None, db: Session = Depends(get_db)):
 @router.get("/admin/users", response_class=HTMLResponse)
 def admin_users_page():
     # The page holds no data. The list comes from the admin-only API above.
-    return HTMLResponse(content=ADMIN_USERS_HTML, headers={"Cache-Control": "no-store"})
+    return HTMLResponse(content=with_menu(ADMIN_USERS_HTML), headers={"Cache-Control": "no-store"})

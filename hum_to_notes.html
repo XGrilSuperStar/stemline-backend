@@ -33,16 +33,8 @@
   [hidden] { display: none !important; }
 
   /* ===== site nav + footer (same as the other pages) ===== */
-  nav.site-nav { display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 2.5rem; background: var(--void); border-bottom: 1px solid var(--concrete-line); position: relative; flex-wrap: wrap; row-gap: 0.9rem; }
-  nav.site-nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ember); }
-  nav.site-nav .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  nav.site-nav .logo-mark { width: 30px; height: 30px; border-radius: 50%; display: block; flex-shrink: 0; }
-  nav.site-nav .logo-text { font-family: 'Big Shoulders Stencil', sans-serif; font-weight: 800; font-size: 1.25rem; letter-spacing: 0.03em; color: var(--chrome); text-transform: uppercase; }
-  nav.site-nav .links { display: flex; gap: 1.8rem; font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em; }
-  nav.site-nav .links a { color: var(--chrome-dim); text-decoration: none; }
-  nav.site-nav .links a:hover, nav.site-nav .links a.here { color: var(--chrome); }
   footer.site-footer { padding: 3rem 2.5rem; text-align: center; color: rgba(237,227,206,0.4); font-size: 0.82rem; border-top: 1px solid rgba(237,227,206,0.08); font-family: 'JetBrains Mono', monospace; margin-top: 4rem; }
-  @media (max-width: 700px) { nav.site-nav { padding: 0.8rem 1rem; row-gap: 0.6rem; } nav.site-nav .logo-text { font-size: 1.05rem; } nav.site-nav .links { gap: 1rem; } footer.site-footer { padding: 2rem 1rem; } }
+  @media (max-width: 700px) { footer.site-footer { padding: 2rem 1rem; } }
 
   /* ===== hero ===== */
   main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
@@ -156,21 +148,8 @@
      crossorigin="anonymous"></script>
 </head>
 <body>
+<!-- SITE_HEADER -->
 <div id="adSlot" class="ad-strip" aria-label="Advertisement">Advertisement</div>
-<nav class="site-nav">
-  <a class="logo" href="/" aria-label="Stemline101 home">
-    <span class="logo-mark">
-      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:100%;">
-        <defs><linearGradient id="waveGrad" gradientUnits="userSpaceOnUse" x1="30" y1="110" x2="190" y2="110"><stop offset="0%" stop-color="#FFB020"/><stop offset="100%" stop-color="#3CFDE0"/></linearGradient></defs>
-        <circle cx="110" cy="110" r="98" fill="#0E1013"/>
-        <circle cx="110" cy="110" r="98" fill="none" stroke="#3ab6ff" stroke-width="4" opacity="0.6"/>
-        <g stroke="url(#waveGrad)" stroke-width="10" stroke-linecap="round" fill="none"><line x1="40" y1="110" x2="40" y2="110"/><line x1="60" y1="90" x2="60" y2="130"/><line x1="80" y1="65" x2="80" y2="155"/><line x1="100" y1="100" x2="100" y2="120"/><line x1="120" y1="45" x2="120" y2="175"/><line x1="140" y1="80" x2="140" y2="140"/><line x1="160" y1="95" x2="160" y2="125"/><line x1="180" y1="105" x2="180" y2="115"/></g>
-      </svg>
-    </span>
-    <span class="logo-text">STEMLINE 101</span>
-  </a>
-  <div class="links"><a href="/">Mixer</a><a href="/sampler">Sampler</a><a href="/notation-viewer">Sheet music</a><a href="/audio-to-midi" class="here">Audio to MIDI</a></div>
-</nav>
 
 
 <main>
