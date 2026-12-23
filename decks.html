@@ -108,7 +108,7 @@
   .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .screen { background: #0a0a0c; border-radius: 12px; border: 2px solid #2b2d33; box-shadow: inset 0 0 30px rgba(255,45,61,0.12), 0 0 0 3px #e2e4e8; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .screen canvas { width: 100%; display: block; border-radius: 6px; background: #000; }
-  #wave { height: 125px; touch-action: none; }
+  #wave { height: 245px; touch-action: none; }
   #over { height: 40px; cursor: pointer; }
   .screen .readout { display: flex; justify-content: space-between; font: 700 0.7rem 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.08em; }
   .drop { border: 2px dashed #ff2d3d; border-radius: 12px; background: linear-gradient(180deg,#3a1015,#240a0e); color: #fff; font-weight: 600; box-shadow: 0 0 16px rgba(255,45,61,0.45), inset 0 0 18px rgba(255,45,61,0.18); text-align: center; padding: 0.7rem 0.8rem; cursor: pointer; }
@@ -213,17 +213,19 @@
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
 </style>
 <style>
-  /* library: four stem buttons, each shows its own list inside the library */
-  .lib { flex: 1 1 auto; display: flex; flex-direction: column; }
+  /* library: four stem buttons, each opens a drop-down */
+  .lib { position: relative; flex: none; overflow: visible !important; }
   .lib-tip { margin-left: auto; color: var(--chrome-dim); font: 500 0.7rem 'Inter', sans-serif; }
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; }
   .tab { padding: 0.6rem 0.2rem; border-radius: 7px; border: 1px solid var(--c); background: #15161a; color: var(--c); font: 800 0.7rem 'JetBrains Mono', monospace; cursor: pointer; white-space: nowrap; }
   .tab:hover { background: #22242a; }
   .tab.on { background: var(--c); color: #0a0a0c; }
-  .ddown { flex: 1 1 0; min-height: 146px; overflow-y: auto; padding: 0 8px 8px; }
+  /* opens upward over the screen, so the song box is never covered */
+  .ddown { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 4px); z-index: 20; max-height: 226px; overflow-y: auto; padding: 8px; border: 2px solid #1e7f72; border-radius: 12px; background: #0a0a0c; box-shadow: 0 -10px 30px rgba(0,0,0,0.7); }
   .ddown[hidden] { display: none; }
+  .ddown input { width: 100%; margin-bottom: 6px; background: #15161a; border: 1px solid #2b2d33; border-radius: 6px; color: var(--chrome); padding: 0.4rem 0.6rem; }
   #list.list { max-height: none !important; overflow: visible; }
-  .drop { flex: none; min-height: 76px; padding: 0.4rem; display: flex; flex-direction: column; justify-content: center; }
+  .drop { flex: 1 0 auto; min-height: 120px; padding: 0.4rem; display: flex; flex-direction: column; justify-content: center; }
   #dropMsg { font-size: 0.95rem; line-height: 1.3; }
   #dropMsg span { font-size: 0.75rem; margin-top: 2px; }
   #dropNote { font-size: 0.7rem; margin-top: 2px; }
@@ -287,13 +289,13 @@
     <section class="center">
       <div class="screen">
         <div class="readout"><span id="rA">A &mdash; 0:00</span><span>120 BPM</span><span id="rB">B &mdash; 0:00</span></div>
-        <canvas id="wave" width="1200" height="250"></canvas>
+        <canvas id="wave" width="1200" height="490"></canvas>
         <canvas id="over" width="1200" height="80"></canvas>
       </div>
       <div class="lib" id="lib">
-        <div class="lib-top"><b>Library <span id="libCount">(0)</span></b><input id="q" type="search" placeholder="Search" aria-label="Search your stems"></div>
+        <div class="lib-top"><b>Library <span id="libCount">(0)</span></b></div>
         <div class="tabs" id="libTabs"></div>
-        <div class="ddown" id="libDrop" hidden>
+        <div class="ddown" id="libDrop" hidden><input id="q" type="search" placeholder="Search" aria-label="Search your stems">
           <div class="list" id="list"></div>
         </div>
       </div>
@@ -913,12 +915,12 @@
     function end() { drag = null; } wave.addEventListener('pointerup', end); wave.addEventListener('pointercancel', end);
   })();
 
-  /* ---------- library: four stem buttons, each shows the list of that type.
+  /* ---------- library: four stem buttons, each opens a drop-down of that type.
      Tap a stem to hear it, drag it onto a deck (or press A / B) to load it. ---------- */
   var rows = [];
   var listEl = $('#list'), tabsEl = $('#libTabs');
   var TABS = [['vocals', 'VOCALS', COLOR.vocals], ['drums', 'DRUMS', COLOR.drums], ['bass', 'BASS', COLOR.bass], ['other', 'INSTR.', COLOR.other]];
-  var tab = 'vocals', menuId = null;   // tab = the stem type being shown
+  var tab = null, menuId = null;   // tab = the open drop-down, null when closed
   function typeOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
   function nameOf(r) { return r.track_name || ('Stem ' + r.id); }
   function stemUrl(r, tail) { return '/api/v1/my-stems/' + encodeURIComponent(r.id) + (tail || '') + '?token=' + encodeURIComponent(token); }
@@ -952,7 +954,9 @@
     } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
   }
   function openDrop(t) { tab = t; menuId = null; $('#q').value = ''; stopPreview(); renderList(); listEl.scrollTop = 0; }
-  function loadOnto(d, r) { stopPreview(); d.loadStem(r, typeOf(r)); }
+  document.addEventListener('pointerdown', function (e) { if (tab && !$('#lib').contains(e.target)) openDrop(null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab) openDrop(null); });
+  function loadOnto(d, r) { openDrop(null); d.loadStem(r, typeOf(r)); }
 
   async function renameRow(r) {
     var nn = prompt('Rename this stem', r.track_name || ''); if (nn === null) return; nn = nn.trim(); if (!nn) return;
@@ -1041,9 +1045,9 @@
     tabsEl.innerHTML = '';
     TABS.forEach(function (x) {
       var on = tab === x[0], b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (on ? ' on' : ''); b.style.setProperty('--c', x[2]);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = x[1];
-      b.onclick = function () { openDrop(x[0]); };
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      b.innerHTML = x[1] + (on ? ' &#9660;' : ' &#9650;');
+      b.onclick = function () { openDrop(on ? null : x[0]); };
       tabsEl.appendChild(b);
     });
     $('#libDrop').hidden = !tab; if (!tab) { listEl.innerHTML = ''; return; }
