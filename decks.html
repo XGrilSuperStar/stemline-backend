@@ -224,6 +224,46 @@
   .extra button.del { border-color: #8a2a2a; background: #1a0a0a; color: #ff7a6b; }
   .extra button.del:hover { background: #8a2a2a; color: #fff; }
 </style>
+<style>
+  /* ---------- phones: one full-size column, one deck at a time ---------- */
+  .decktabs { display: none; }
+  @media (max-width: 760px) {
+    main { padding: 0.8rem 0.6rem 2rem; }
+    .fit { overflow: visible; height: auto !important; }
+    .board { display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 12px; transform: none !important; }
+    .center { display: contents; }
+    .drop { order: 1; min-height: 92px; } .screen { order: 2; } .decktabs { order: 3; } .deck { order: 4; } .mixrow { order: 5; } .lib { order: 6; }
+    .decktabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .decktabs button { min-height: 48px; border-radius: 10px; border: 1px solid #7d828b; background: #2a2d33; color: #fff; font: 800 1rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; cursor: pointer; }
+    .decktabs button.on { background: var(--red); border-color: #c21d2b; }
+    .decktabs button.live::after { content: ' \25B6'; font-size: 0.75rem; color: #7dffb9; }
+    .decktabs button.on.live::after { color: #fff; }
+    #board.show-a #deckB, #board.show-b #deckA { display: none; }
+    .wheel-wrap { width: 210px; }
+    .deck > .btnrow { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .pbtn { min-width: 0; min-height: 52px; padding: 0.5rem 0.3rem; font-size: 0.9rem; }
+    .bpm { min-width: 62px; }
+    .stems { gap: 6px; }
+    .strip .btnrow { flex-direction: column; align-self: stretch; gap: 6px; padding: 0 3px; }
+    .strip .btnrow .mute, .strip .btnrow .mute.solo, .strip .btnrow .mute.save { min-height: 38px; padding: 0; font-size: 0.72rem; border-radius: 7px; }
+    .strip input[type=range] { height: 170px; width: 34px; touch-action: none; } .meter { height: 170px; }
+    .tempo, .xfade, .mixrow .master { min-height: 44px; }
+    .tempo input, .xfade input, .master input { height: 38px; touch-action: pan-y; }
+    .mixrow { grid-template-columns: 1fr; } .mixrow .master { align-items: stretch; padding: 0 14px; } .mixrow .master label { text-align: center; } .master input { flex: none; width: 100%; }
+    #wave { height: 190px; touch-action: pan-y; }
+    #over { height: 44px; }
+    .screen .readout { font-size: 0.85rem; }
+    .list { flex: none; min-height: 120px; max-height: 340px !important; }
+    .lib-top input, .extra input { font-size: 16px; min-height: 40px; }   /* 16px stops iPhones zooming in */
+    .fhead { min-height: 42px; }
+    .row { gap: 7px; }
+    .row button.ib { min-width: 40px; min-height: 42px; font-size: 0.9rem; }
+    .row button.ld { min-height: 42px; padding: 0 0.55rem; font-size: 0.7rem; }
+    .row button.t { min-height: 42px; font-size: 0.95rem; }
+    .extra { flex-wrap: wrap; } .extra input { flex: 1 0 100%; } .extra button { flex: 1; min-height: 42px; font-size: 0.75rem; }
+    #authBack input { font-size: 16px !important; }
+  }
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -248,7 +288,8 @@
 <main>
   <p class="hint"><span style="color:#E7A33E"><b>TIP:</b> Split your songs ahead of time (it takes a few minutes). Press SAVE on any stem to keep it in your Library, then press LOAD A or LOAD B to put it on a deck.</span></p>
 
-  <div class="fit" id="fit"><div class="board" id="board">
+  <div class="fit" id="fit"><div class="board show-a" id="board">
+    <div class="decktabs" id="deckTabs"><button type="button" class="on" data-tab="a">DECK A</button><button type="button" data-tab="b">DECK B</button></div>
     <!-- DECK A -->
     <section class="deck" id="deckA">
       <div class="deck-head"><div class="deck-name"><span>A</span> DECK</div><div class="deck-song" data-song>Empty</div></div>
@@ -810,6 +851,7 @@
   var wave = $('#wave'), over = $('#over');
   var WINDOW = 8;    // seconds shown either side-to-side on the zoomed wave
   var LANES = [['vocals', '#ff5540', 'VOC'], ['drums', '#ffa022', 'DRM'], ['bass', '#2fe08a', 'BAS'], ['other', '#3ab6ff', 'INST']];
+  var labelScale = 1;    // bigger screen labels on phones
   var waveSplit = 0.5;   // where deck B starts on the screen, 0 to 1
   function lanesOf(d) { return d.speaks ? LANES.filter(function (l) { return d.speaks[l[0]]; }) : []; }
   function drawWaves() {
@@ -842,7 +884,7 @@
           }
           g.globalAlpha = 1;
         }
-        g.fillStyle = l[1]; g.globalAlpha = 0.85; g.font = '700 11px JetBrains Mono, monospace'; g.fillText(l[2], 6, ltop + 13); g.globalAlpha = 1;
+        g.fillStyle = l[1]; g.globalAlpha = 0.85; g.font = '700 ' + 11 * labelScale + 'px JetBrains Mono, monospace'; g.fillText(l[2], 6, ltop + 2 + 11 * labelScale); g.globalAlpha = 1;
       });
       // beat lines on the detected beat grid (thick on each bar)
       for (var n = Math.ceil((t0 - ph) / beat), bt = ph + n * beat; bt < t0 + span; n++, bt = ph + n * beat) {
@@ -850,7 +892,7 @@
         g.strokeStyle = bar ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)';
         g.beginPath(); g.moveTo(bx, top + 2); g.lineTo(bx, top + h - 2); g.stroke();
       }
-      g.fillStyle = '#fff'; g.font = '800 13px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side, W - 78, top + 15);
+      g.fillStyle = '#fff'; g.font = '800 ' + 13 * labelScale + 'px JetBrains Mono, monospace'; g.fillText('DECK ' + d.side, W - 78 * (labelScale > 1 ? 1.45 : 1), top + 2 + 13 * labelScale);
     });
     // shared playhead
     g.strokeStyle = '#fff'; g.lineWidth = 2;
@@ -1082,12 +1124,24 @@
 
   /* ---------- keep the controller one wide rectangle on any screen ---------- */
   var fitEl = $('#fit'), boardEl = $('#board');
+  var phone = window.matchMedia('(max-width: 760px)');
   function fit() {
+    // phones get their own full-size layout, so nothing is scaled down there
+    wave.width = phone.matches ? 720 : 1200; wave.height = phone.matches ? 380 : 310; labelScale = phone.matches ? 2 : 1;
+    if (phone.matches) { boardEl.style.transform = ''; fitEl.style.height = ''; return; }
     var k = Math.min(1, fitEl.clientWidth / 1180);
     boardEl.style.transform = 'translateX(' + Math.max(0, (fitEl.clientWidth - 1180 * k) / 2) + 'px) scale(' + k + ')';
     fitEl.style.height = Math.ceil(boardEl.offsetHeight * k) + 'px';
   }
   window.addEventListener('resize', fit); fit(); setTimeout(fit, 400);
+
+  var tabBtns = document.querySelectorAll('#deckTabs button');
+  Array.prototype.forEach.call(tabBtns, function (b) {
+    b.onclick = function () {
+      boardEl.classList.toggle('show-a', b.dataset.tab === 'a'); boardEl.classList.toggle('show-b', b.dataset.tab === 'b');
+      Array.prototype.forEach.call(tabBtns, function (x) { x.classList.toggle('on', x === b); });
+    };
+  });
 
   /* ---------- main loop ---------- */
   A = new Deck($('#deckA'), 'A');
@@ -1101,6 +1155,7 @@
     });
     $('#rA').textContent = 'A ' + fmt(A.position());
     $('#rB').textContent = 'B ' + fmt(B.position());
+    tabBtns[0].classList.toggle('live', !!A.playing); tabBtns[1].classList.toggle('live', !!B.playing);
     drawWaves(); drawOverview();
     requestAnimationFrame(frame);
   }
