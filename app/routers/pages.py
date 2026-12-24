@@ -154,7 +154,6 @@ async def robots_txt():
 async def sitemap_xml():
     pages = [
         "", "about", "faq", "contact", "privacy", "terms",
-        "sampler",
         "guides",
         "guides/what-are-stems",
         "guides/how-ai-stem-separation-works",

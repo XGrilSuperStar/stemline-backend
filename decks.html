@@ -213,6 +213,14 @@
   .dlmix { min-height: 34px; padding: 0.3rem 0.6rem; border-radius: 9px; border: 1px solid #1e7f72; background: #0a1a18; color: var(--cyan); font: 700 0.72rem 'JetBrains Mono', monospace; letter-spacing: 0.04em; cursor: pointer; }
   .dlmix:hover { background: #1e7f72; color: #fff; }
   .dlmix:disabled { cursor: progress; }
+  .sampbox { position: fixed; z-index: 60; width: 290px; padding: 12px; border-radius: 10px; border: 1px solid var(--cyan); background: #0e1214; box-shadow: 0 12px 34px rgba(0,0,0,0.7); }
+  .sampbox[hidden] { display: none; }
+  .sampbox b { display: block; margin-bottom: 8px; color: var(--cyan); font: 700 0.75rem 'JetBrains Mono', monospace; }
+  .sampbox input { width: 100%; box-sizing: border-box; padding: 0.55rem 0.6rem; border-radius: 6px; border: 1px solid #1e7f72; background: #000; color: #fff; font: 500 16px 'Inter', sans-serif; }
+  .sampbox div { display: flex; gap: 6px; margin-top: 8px; }
+  .sampbox button { flex: 1; min-height: 38px; border: 1px solid #1e7f72; border-radius: 6px; background: #0a1a18; color: var(--cyan); font: 800 0.7rem 'JetBrains Mono', monospace; cursor: pointer; }
+  .sampbox button:hover, .sampbox button.go { background: #1e7f72; color: #fff; }
+  .sampbox p { margin: 8px 0 0; color: #ff9d8f; font: 500 0.78rem 'Inter', sans-serif; } .sampbox p:empty { display: none; }
   .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
   .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
   .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
@@ -322,7 +330,6 @@
   <nav>
     <a href="#how-to-use">How to use</a>
     <a href="/decks" class="here">Decks</a>
-    <a href="/sampler">Sampler</a>
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
     <a href="/guides">Guides</a>
@@ -404,6 +411,12 @@
     </section>
   </div></div>
   <div id="status"></div>
+  <form class="sampbox" id="sampBox" hidden>
+    <b id="sampInfo"></b>
+    <input type="text" id="sampName" maxlength="80" placeholder="Name your sample" aria-label="Sample name" autocomplete="off">
+    <div><button type="button" id="sampPlay">&#9654; PLAY</button><button type="submit" class="go" id="sampSave">SAVE</button><button type="button" id="sampX">CANCEL</button></div>
+    <p id="sampErr" role="alert"></p>
+  </form>
 </main>
 
 <style>
@@ -438,7 +451,8 @@
   <h3>The mixing board</h3>
   <ul>
     <li><b>Deck A and Deck B</b> each hold four stems: vocals, drums, bass and instruments. They can come from one song or from several.</li>
-    <li><b>The screen</b> shows a wave for each stem you have loaded. The white line is where you are in the song. Drag a deck's waves left or right to line them up with the other deck, or click the small strip underneath to jump to another part of the song.</li>
+    <li><b>The screen</b> shows a wave for each stem you have loaded. The white line is where you are in the song. While a deck is playing, drag its waves left or right to line them up with the other deck. Click the small strip underneath to jump to another part of the song.</li>
+    <li><b>Make a sample.</b> Pause the deck, drag across any wave to highlight a piece, then right-click it, type a name and press SAVE. On a phone, the name box opens when you lift your finger. Your sample goes in the Library under SAMPLES. Free accounts save 2 samples a month, and Premium is unlimited.</li>
     <li><b>PLAY</b> starts and pauses the deck. <b>CUE</b> marks a spot: pause where you want to start and press CUE. Press CUE while the deck is playing to jump back to that spot and stop.</li>
     <li><b>TEMPO</b> speeds a deck up or slows it down. The pitch goes up or down with it, like a record. Songs are matched to 120 BPM when they load.</li>
     <li><b>SYNC</b> matches the deck's tempo to the other deck and lines up the beats.</li>
@@ -446,7 +460,7 @@
     <li><b>Stem faders</b> bring each part up or down. <b>MUTE</b> cuts a part, and <b>SOLO</b> plays only that part. This is how you remove the vocals or hear just the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
     <li><b>DOWNLOAD MIX AS ONE MP3</b> (Premium) saves everything loaded on both decks as one file, using the faders, mutes, tempo and crossfader the way you have them set. With one song loaded, you get all of its stems together.</li>
-    <li><b>Library</b> lists the stems you saved with SAVE. Press play to hear one, or LOAD A or LOAD B to put it on that deck. Click a stem's name to rename, download or delete it.</li>
+    <li><b>Library</b> lists the stems you saved with SAVE. Press play to hear one, or LOAD A or LOAD B to put it on that deck. Click a stem's name to rename, download or delete it. Pressing play on a sample plays it over whatever is on the decks.</li>
   </ul>
 
   </details>
@@ -990,6 +1004,12 @@
     g.fillStyle = col; g.fillText(txt, x, y + size);
   }
   var waveSplit = 0.5;   // where deck B starts on the screen, 0 to 1
+  var sel = null;         // piece highlighted for a sample: { d: deck, s: stem, t0, t1 }
+  function laneBox(d, s) {   // where one stem's row sits on the screen canvas
+    var l = lanesOf(d), i = l.findIndex(function (x) { return x[0] === s; }); if (i < 0) return null;
+    var h = wave.height * (d === A ? waveSplit : 1 - waveSplit) / l.length;
+    return { top: (d === A ? 0 : wave.height * waveSplit) + i * h, h: h };
+  }
   function lanesOf(d) { return d.speaks ? LANES.filter(function (l) { return d.speaks[l[0]]; }) : []; }
   function drawWaves() {
     var g = wave.getContext('2d'), W = wave.width, H = wave.height;
@@ -1031,6 +1051,15 @@
       }
       screenLabel(g, 'DECK ' + d.side, -10, top + 3, '#fff', 21);
     });
+    if (sel && sel.d.duration) {   // the piece highlighted for a sample
+      var bx2 = laneBox(sel.d, sel.s);
+      if (bx2) {
+        var c2 = sel.d.curRate(), s0 = sel.d.position() - WINDOW / 2 * c2, sx = function (t) { return (t - s0) / (WINDOW * c2) * W; };
+        var xa = sx(Math.min(sel.t0, sel.t1)), xb = sx(Math.max(sel.t0, sel.t1));
+        g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(xa, bx2.top, xb - xa, bx2.h);
+        g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(xa, bx2.top + 1, xb - xa, bx2.h - 2);
+      }
+    }
     // shared playhead
     g.strokeStyle = '#fff'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
@@ -1057,28 +1086,106 @@
     var r = over.getBoundingClientRect(), y = (e.clientY - r.top) / r.height, x = (e.clientX - r.left) / r.width;
     var d = y < 0.5 ? A : B; if (d.duration) d.seek(x * d.duration);
   });
-  // drag the zoomed wave to scrub that deck's half
+  // playing: drag the zoomed wave to scrub that deck's half. paused: drag to highlight a sample
   (function () {
     var drag = null;
     wave.addEventListener('pointerdown', function (e) {
       var r = wave.getBoundingClientRect(), d = (e.clientY - r.top) / r.height < waveSplit ? A : B;
-      if (!d.duration) return;
-      wave.setPointerCapture(e.pointerId); drag = { d: d, x: e.clientX, p: d.position() };
+      if (!d.duration || e.button || (e.ctrlKey && e.pointerType === 'mouse')) return;   // right-click is for saving
+      wave.setPointerCapture(e.pointerId);
+      closeSample();
+      if (d.playing) { drag = { d: d, x: e.clientX, p: d.position() }; return; }
+      var y = (e.clientY - r.top) / r.height * wave.height;
+      var lane = lanesOf(d).find(function (l) { var b = laneBox(d, l[0]); return y >= b.top && y < b.top + b.h; });
+      if (!lane) return;
+      drag = { d: d, x: e.clientX, s: lane[0], pick: true, t: timeAt(d, e.clientX, r) };
     });
     wave.addEventListener('pointermove', function (e) {
       if (!drag) return; var r = wave.getBoundingClientRect();
+      if (drag.pick) {
+        if (!sel && Math.abs(e.clientX - drag.x) < 4) return;
+        sel = { d: drag.d, s: drag.s, t0: drag.t, t1: timeAt(drag.d, e.clientX, r) }; return;
+      }
       var dx = (e.clientX - drag.x) / r.width * WINDOW * drag.d.curRate();
       drag.d.seek(drag.p - dx);
     });
-    function end() { drag = null; } wave.addEventListener('pointerup', end); wave.addEventListener('pointercancel', end);
+    function timeAt(d, x, r) { var c = d.curRate(); return Math.max(0, Math.min(d.duration, d.position() + ((x - r.left) / r.width - 0.5) * WINDOW * c)); }
+    wave.addEventListener('pointerup', function (e) {
+      var p = drag; drag = null; if (!p || !p.pick || !sel) return;
+      if (Math.abs(sel.t1 - sel.t0) < 0.03) { sel = null; return; }
+      if (e.pointerType === 'mouse') setStatus('Now right-click the highlighted piece to name it and save it.'); else openSample(e.clientX, e.clientY);
+    });
+    wave.addEventListener('pointercancel', function () { drag = null; });
+    wave.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      if (sel) { if (box.hidden) openSample(e.clientX, e.clientY); return; }
+      setStatus(A.duration || B.duration ? 'Pause the deck, drag across a wave to highlight a piece, then right-click it.' : 'Load a song first.');
+    });
   })();
+
+  /* ---------- samples: name the highlighted piece and save it to the Library ---------- */
+  var box = $('#sampBox'), sampSrc = null;
+  function stopSample() { if (sampSrc) { try { sampSrc.stop(); } catch (e) {} sampSrc = null; } }
+  function closeSample() { stopSample(); box.hidden = true; sel = null; }
+  function openSample(x, y) {
+    if (!token) { setStatus('Log in to save samples.'); openAuth(); return; }
+    var len = Math.abs(sel.t1 - sel.t0) / sel.d.rate;
+    $('#sampInfo').textContent = 'SAVE SAMPLE: ' + (sel.s === 'other' ? 'INSTRUMENTS' : LABEL[sel.s]) + ', ' + len.toFixed(1) + ' SEC';
+    $('#sampErr').textContent = ''; $('#sampName').value = ''; box.hidden = false;
+    box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, x)) + 'px';
+    box.style.top = Math.max(8, Math.min(innerHeight - box.offsetHeight - 8, y + 12)) + 'px';
+    $('#sampName').focus({ preventScroll: true });
+  }
+  function cutSample() {   // copy the piece out of the stem, with a tiny fade each end so it does not click
+    var d = sel.d, src = (sel.s === 'other' ? ['other', 'guitar'] : [sel.s]).map(function (k) { return d.bufs[k]; }).filter(Boolean);
+    var sr = src[0].sampleRate, a = Math.floor(Math.min(sel.t0, sel.t1) * sr), n = Math.max(1, Math.floor(Math.abs(sel.t1 - sel.t0) * sr));
+    var chs = Math.min(2, Math.max.apply(null, src.map(function (b) { return b.numberOfChannels; }))), out = ctx.createBuffer(chs, n, sr), fade = Math.min(Math.floor(sr * 0.003), n >> 1);
+    for (var c = 0; c < chs; c++) {
+      var o = out.getChannelData(c);
+      src.forEach(function (b) { var x = b.getChannelData(Math.min(c, b.numberOfChannels - 1)); for (var i = 0; i < n; i++) o[i] += x[a + i] || 0; });
+      for (var f = 0; f < fade; f++) { o[f] *= f / fade; o[n - 1 - f] *= f / fade; }
+    }
+    return out;
+  }
+  function toWav(b) {
+    var c = b.numberOfChannels, n = b.length, v = new DataView(new ArrayBuffer(44 + n * c * 2)), p = 44, peak = 1, i, k;
+    var str = function (at, t) { for (var j = 0; j < t.length; j++) v.setUint8(at + j, t.charCodeAt(j)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * c * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, c, true);
+    v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * c * 2, true); v.setUint16(32, c * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * c * 2, true);
+    var x = []; for (k = 0; k < c; k++) { x.push(b.getChannelData(k)); for (i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[k][i])); }
+    for (i = 0; i < n; i++) for (k = 0; k < c; k++, p += 2) v.setInt16(p, Math.round(x[k][i] / peak * 32767), true);
+    return new Blob([v.buffer], { type: 'audio/wav' });
+  }
+  $('#sampPlay').addEventListener('click', function () {
+    if (!sel) return; ensureCtx(); stopSample();
+    sampSrc = ctx.createBufferSource(); sampSrc.buffer = cutSample(); sampSrc.playbackRate.value = sel.d.rate; sampSrc.connect(master); sampSrc.start();
+  });
+  $('#sampX').addEventListener('click', closeSample); $('#sampName').addEventListener('input', function () { $('#sampErr').textContent = ''; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) closeSample(); });
+  box.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('#sampName').value.trim(), btn = $('#sampSave'), err = $('#sampErr'), mine = sel;
+    if (!name) { err.textContent = 'Type a name first.'; $('#sampName').focus(); return; }
+    if (!sel || btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'SAVING'; err.textContent = '';
+    try {
+      var fd = new FormData(); fd.append('file', toWav(cutSample()), 'sample.wav'); fd.append('name', name); fd.append('instrument', sel.s);
+      var res = await fetch('/api/v1/my-samples?token=' + encodeURIComponent(token), { method: 'POST', body: fd });
+      if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(typeof j.detail === 'string' ? j.detail : 'Could not save. Try again.'); }
+      if (sel === mine) closeSample();
+      folderOpen.sample = true; await loadLibrary(); listEl.scrollTop = 0;
+      setStatus('Saved ' + name + ' to your Library, under SAMPLES.');
+    } catch (x) { err.textContent = x.message || 'Could not save. Try again.'; }
+    finally { btn.disabled = false; btn.textContent = 'SAVE'; }
+  });
 
   /* ---------- library ---------- */
   var rows = [];
   var listEl = $('#list');
-  var FOLDERS = [['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
+  var FOLDERS = [['sample', 'SAMPLES', '#c58bff'], ['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
   var folderOpen = {};
-  function folderOf(r) { return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
+  function isSample(r) { return (r.instrument || '').indexOf('sample_') === 0; }
+  function folderOf(r) { if (isSample(r)) return 'sample'; return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function ib(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title; b.className = 'ib' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; }
   var prevSrc = null;
@@ -1095,6 +1202,7 @@
       var buf = await ctx.decodeAudioData(await res.arrayBuffer());
       if (run !== prevRun) return;
       var s = ctx.createBufferSource(); s.buffer = buf; var g = ctx.createGain(); g.gain.value = 0.8; s.connect(g); g.connect(ctx.destination);
+      if (isSample(r)) { var on = A.playing ? A : B.playing ? B : null; if (on) s.playbackRate.value = on.rate; }   // stay in time with the deck
       s.onended = function () { if (prevSrc === s) stopPreview(); };
       s.start(); prevSrc = s; prevIcon = '&#9632;'; markPreview();
     } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
@@ -1107,8 +1215,8 @@
     t.setAttribute('aria-expanded', open ? 'true' : 'false');
     t.onclick = function () { openId = open ? null : r.id; renderList(); };
     var pb = ib(prevId === r.id ? prevIcon : '&#9654;', 'Play this stem', '', function () { preview(r); }); pb.dataset.playId = r.id;
-    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, g.key); };
-    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, g.key); };
+    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, isSample(r) ? r.instrument.slice(7) : g.key); };
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, isSample(r) ? r.instrument.slice(7) : g.key); };
     row.appendChild(pb); row.appendChild(t); row.appendChild(la); row.appendChild(lb);
     body.appendChild(row);
     if (!open) return;
@@ -1127,7 +1235,13 @@
     var mk = function (txt, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ld' + cls; b.textContent = txt; b.onclick = fn; ex.appendChild(b); };
     ex.appendChild(inp);
     mk('RENAME', '', rename);
-    mk('DOWNLOAD', '', function () { window.location.href = url + '/download' + tk; });
+    mk('DOWNLOAD', '', async function () {
+      if (isSample(r)) {
+        var me = await fetch('/api/v1/me' + tk).then(function (x) { return x.ok ? x.json() : {}; }).catch(function () { return {}; });
+        if (!me.is_premium) { setStatus('Downloading samples is a Premium feature.'); return; }
+      }
+      window.location.href = url + '/download' + tk;
+    });
     mk('DELETE', ' del', async function () {
       if (!confirm('Delete "' + name + '"? This cannot be undone.')) return;
       try {

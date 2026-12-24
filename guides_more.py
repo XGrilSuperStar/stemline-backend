@@ -251,7 +251,7 @@ MORE_GUIDES = [
   <li><strong>End on a natural point.</strong> For a loop, end where the pattern would repeat. For a one-shot, let the sound ring out a bit before the cut.</li>
   <li><strong>Avoid clicks.</strong> If you cut in the middle of a loud waveform, you will hear a click. A very short fade in and out on the edges prevents it.</li>
 </ul>
-<p>In Stemline101, use the <a href="/sampler">Sampler page</a>. Load a stem, drag across its waveform to pick a piece, and save it to one of 16 pads. You can trim it, change its pitch, loop it, and play it from the pads or your keyboard.</p>
+<p>In Stemline101, you can do this right on the <a href="/">decks</a>. Pause the deck, drag across a stem's wave to highlight a piece, then right-click it, name it and save it. It goes in your Library under SAMPLES, ready to play or load onto a deck.</p>
 
 <h2>Step 4: Make it fit your track</h2>
 <ul>

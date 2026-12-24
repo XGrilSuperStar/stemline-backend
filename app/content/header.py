@@ -36,7 +36,6 @@ _HEADER = r"""<header class="site-nav">
   <nav>
     <a href="/#how-to-use">How to use</a>
     <a href="/">Decks</a>
-    <a href="/sampler">Sampler</a>
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
     <a href="/guides">Guides</a>

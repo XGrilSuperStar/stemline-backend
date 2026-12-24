@@ -6,11 +6,12 @@ import shutil
 import threading
 import uuid
 import zipfile
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -138,7 +139,10 @@ def get_my_stems(token: str = None, include_unsaved: bool = False, db: Session =
         # The mixer's per-channel BROWSE popups still need the raw,
         # not-yet-saved splits so a just-split song can be loaded/browsed —
         # they pass include_unsaved=true to see everything.
-        if not include_unsaved:
+        # That flag comes from pages that work on whole stems, so samples stay out.
+        if include_unsaved:
+            query = query.filter(or_(Stem.instrument.is_(None), Stem.instrument.notin_(SAMPLE_INSTRUMENTS)))
+        else:
             query = query.filter(Stem.instrument.isnot(None))
         stems = query.all()
         return [{"id": s.id, "track_name": s.track_name, "created_at": s.created_at, "instrument": s.instrument, "parent_stem_id": s.parent_stem_id, "has_original": bool(s.orig_path)} for s in stems]
@@ -153,6 +157,8 @@ def download_stem(stem_id: int, token: str = None, db: Session = Depends(get_db)
         stem_row = db.query(Stem).filter(Stem.id == stem_id, Stem.user_id == user_id).first()
         if not stem_row:
             raise HTTPException(status_code=404, detail="Saved stem not found.")
+        if stem_row.instrument in SAMPLE_INSTRUMENTS and not effective_is_premium(db, db.query(User).filter(User.id == user_id).first()):
+            raise HTTPException(status_code=402, detail="Downloading samples is a Premium feature.")
         from_r2 = is_r2_key(stem_row.zip_path)
         if stem_row.instrument:
             # Single-channel save — zip_path points at a lone audio file,
@@ -171,6 +177,8 @@ def download_stem(stem_id: int, token: str = None, db: Session = Depends(get_db)
             return Response(content=r2_download_bytes(stem_row.zip_path), media_type="application/zip",
                              headers={"Content-Disposition": f'attachment; filename="{zip_filename}"'})
         return FileResponse(stem_row.zip_path, media_type="application/zip", filename=zip_filename)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Download error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -204,7 +212,7 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
     # wav back out of that zip on demand instead of the whole bundle.
     user_id = get_current_user(token)
     try:
-        if instrument not in STEM_INSTRUMENTS:
+        if instrument not in STEM_INSTRUMENTS | SAMPLE_INSTRUMENTS:
             raise HTTPException(status_code=400, detail=f"Unknown instrument: {instrument}")
         stem_row = db.query(Stem).filter(Stem.id == stem_id, Stem.user_id == user_id).first()
         if not stem_row:
@@ -248,7 +256,7 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
                 # Detect the song's tempo from ALL its stems together so every
                 # stem of one song gets the identical stretch and stays in sync.
                 detect_blobs = [zf.read(n) for n in names if n.lower().endswith((".mp3", ".wav"))]
-        if bpm:
+        if bpm and instrument not in SAMPLE_INSTRUMENTS:   # samples are cut at deck tempo already
             try:
                 if stem_id not in _BPM_CACHE:
                     _BPM_CACHE[stem_id] = _detect_bpm(detect_blobs)
@@ -339,6 +347,47 @@ def save_stem_instrument(stem_id: int, instrument: str, token: str = None, with_
     except Exception as e:
         logger.error(f"Save instrument error: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+
+# Samples: short pieces cut from a stem on the decks. They live in the Library
+# as their own rows, with instrument "sample_vocals", "sample_drums" and so on.
+SAMPLE_INSTRUMENTS = {"sample_vocals", "sample_drums", "sample_bass", "sample_other"}
+FREE_SAMPLES_PER_PERIOD = 2
+MAX_SAMPLE_BYTES = 12 * 1024 * 1024
+
+
+@router.post("/api/v1/my-samples")
+def save_sample(file: UploadFile = File(...), name: str = Form(...), instrument: str = Form(...), token: str = None, db: Session = Depends(get_db)):
+    user_id = get_current_user(token)
+    if f"sample_{instrument}" not in SAMPLE_INSTRUMENTS:
+        raise HTTPException(status_code=400, detail="Unknown stem.")
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Give your sample a name.")
+    if len(name) > 200:
+        raise HTTPException(status_code=400, detail="Name is too long.")
+    data = file.file.read(MAX_SAMPLE_BYTES + 1)
+    if len(data) > MAX_SAMPLE_BYTES:
+        raise HTTPException(status_code=413, detail="That sample is too long.")
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise HTTPException(status_code=400, detail="That is not a sound we can save.")
+    user = db.query(User).filter(User.id == user_id).first()
+    if not effective_is_premium(db, user):
+        since = datetime.utcnow() - timedelta(days=30)
+        used = db.query(Stem).filter(Stem.user_id == user_id, Stem.instrument.in_(SAMPLE_INSTRUMENTS), Stem.created_at >= since).count()
+        if used >= FREE_SAMPLES_PER_PERIOD:
+            raise HTTPException(status_code=402, detail=f"Free accounts save {FREE_SAMPLES_PER_PERIOD} samples a month. Upgrade for unlimited.")
+    key = f"samples/{user_id}_{instrument}_{secrets.token_hex(8)}.wav"
+    try:
+        r2_upload_bytes(key, data)
+    except Exception as e:
+        logger.error(f"Save sample error: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Could not save that sample. Try again.")
+    row = Stem(user_id=user_id, track_name=name, zip_path=key, instrument=f"sample_{instrument}")
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"id": row.id, "track_name": row.track_name, "instrument": row.instrument}
+
 
 class RenameStemRequest(BaseModel):
     track_name: str
