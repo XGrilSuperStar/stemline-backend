@@ -199,9 +199,12 @@
   .tempo label, .master label, .xfade .lbls, .xfade .lbls span { color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
   .strip .btnrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
   .strip .btnrow .mute, .strip .btnrow .mute.solo, .strip .btnrow .mute.save { font-size: 0.5rem; padding: 0.14rem 0.28rem; border-radius: 4px; margin: 0; letter-spacing: 0; }
-  .fhead { display: flex; align-items: center; gap: 8px; padding: 0.45rem 10px; cursor: pointer; background: #111216; border-bottom: 1px solid #1c1d21; font: 800 0.72rem 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+  .fhead { width: 100%; border: 0; text-align: left; display: flex; align-items: center; gap: 8px; padding: 0.45rem 10px; cursor: pointer; background: #111216; border-bottom: 1px solid #1c1d21; font: 800 0.72rem 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
   .fhead .ct { color: var(--chrome-dim); font-weight: 500; margin-left: auto; }
-  .fbody.closed { display: none; }
+  .fhead .fic { width: 17px; height: 14px; flex: none; }
+  .fhead .car { width: 1em; }
+  .fhead:hover, .fhead.on { background: #1a1c21; }
+  .liblogin a { color: var(--cyan); font-weight: 700; }
   .strip .mute.save { border-color: #1e7f72; color: #0a6b5e; }
   .lib { flex: 1 1 auto; }
   .list { flex: 1 1 0; min-height: 170px; max-height: none !important; }
@@ -500,7 +503,7 @@
     <li><b>Stem faders</b> bring each part up or down. <b>MUTE</b> cuts a part, and <b>SOLO</b> plays only that part. This is how you remove the vocals or hear just the drums.</li>
     <li><b>Crossfader</b> blends between Deck A and Deck B. <b>MASTER</b> controls the final output level.</li>
     <li><b>DOWNLOAD MIX AS ONE MP3</b> (Premium) saves everything loaded on both decks as one file, using the faders, mutes, tempo and crossfader the way you have them set. With one song loaded, you get all of its stems together.</li>
-    <li><b>Library</b> lists the stems you saved with SAVE. Press play to hear one, or LOAD A or LOAD B to put it on that deck. Click a stem's name to rename, download or delete it. Pressing play on a sample plays it over whatever is on the decks.</li>
+    <li><b>Library</b> keeps your saved stems in folders: Samples, Vocals, Drums, Bass and Instruments. Click a folder to open it. Press play to hear one, or LOAD A or LOAD B to put it on that deck. Click a stem's name to rename, download or delete it. Pressing play on a sample plays it over whatever is on the decks.</li>
   </ul>
 
   </details>
@@ -652,7 +655,7 @@
         try {
           var res = await fetch('/api/v1/my-stems/' + encodeURIComponent(d.chanRow[s]) + '/save-instrument/' + s + '?token=' + encodeURIComponent(token) + (s === 'other' ? '&with_guitar=true' : ''), { method: 'POST' });
           if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.detail || 'Could not save.'); }
-          btn.textContent = 'SAVED'; setStatus('Saved ' + LABEL[s] + ' to your Library.'); loadLibrary();
+          btn.textContent = 'SAVED'; setStatus('Saved ' + LABEL[s] + ' to your Library.'); openFolder = s; loadLibrary();
         } catch (err) { btn.textContent = 'FAILED'; setStatus(err.message || 'Could not save.'); }
         setTimeout(function () { btn.textContent = 'SAVE'; btn.disabled = false; }, 1600);
       });
@@ -1396,7 +1399,7 @@
       var res = await fetch('/api/v1/my-samples?token=' + encodeURIComponent(token), { method: 'POST', body: fd });
       if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(typeof j.detail === 'string' ? j.detail : 'Could not save. Try again.'); }
       if (sel === mine) closeSample();
-      folderOpen.sample = true; await loadLibrary(); listEl.scrollTop = 0;
+      openFolder = 'sample'; await loadLibrary(); listEl.scrollTop = 0;
       setStatus('Saved ' + name + ' to your Library, under SAMPLES.');
     } catch (x) { err.textContent = x.message || 'Could not save. Try again.'; }
     finally { btn.disabled = false; btn.textContent = 'SAVE'; }
@@ -1406,7 +1409,7 @@
   var rows = [];
   var listEl = $('#list');
   var FOLDERS = [['sample', 'SAMPLES', '#c58bff'], ['vocals', 'VOCALS', '#ff5540'], ['drums', 'DRUMS', '#ffa022'], ['bass', 'BASS', '#2fe08a'], ['other', 'INSTRUMENTS', '#3ab6ff']];
-  var folderOpen = {};
+  var openFolder = null;   // one folder open at a time
   function isSample(r) { return (r.instrument || '').indexOf('sample_') === 0; }
   function folderOf(r) { if (isSample(r)) return 'sample'; return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
@@ -1479,21 +1482,29 @@
   function renderList() {
     var q = ($('#q').value || '').toLowerCase().trim();
     listEl.innerHTML = '';
-    if (!token) { listEl.innerHTML = '<div class="empty">Log in to browse your saved stems here.</div>'; return; }
-    var saved = rows.filter(function (r) { return !!r.instrument; });
+    var saved = token ? rows.filter(function (r) { return !!r.instrument; }) : [];
     var shown = saved.filter(function (r) { return !q || (r.track_name || '').toLowerCase().indexOf(q) >= 0; });
-    var cnt = document.getElementById('libCount'); if (cnt) cnt.textContent = '(' + saved.length + ')';
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">' + (saved.length ? 'No match.' : 'No saved stems yet &mdash; hit SAVE on a stem to keep one here.') + '</div>'; return; }
+    var cnt = document.getElementById('libCount'); if (cnt) cnt.textContent = token ? '(' + saved.length + ')' : '';
+    if (!token) listEl.innerHTML = '<div class="empty liblogin">You are logged out. <a href="#login" class="openAuth">Log in</a> to see your saved stems.</div>';
+    else if (q && !shown.length) { listEl.innerHTML = '<div class="empty">No match.</div>'; return; }
     FOLDERS.forEach(function (f) {
       var g = { key: f[0], label: f[1], color: f[2] };
       var items = shown.filter(function (r) { return folderOf(r) === f[0]; });
-      if (!items.length) return;
-      var open = g.key in folderOpen ? folderOpen[g.key] : true;
-      var head = document.createElement('div'); head.className = 'fhead'; head.style.color = g.color;
-      head.innerHTML = '<span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span><span>' + g.label + '</span><span class="ct">' + items.length + '</span>';
-      var body = document.createElement('div'); body.className = 'fbody' + (open ? '' : ' closed');
-      head.onclick = function () { folderOpen[g.key] = !open; renderList(); };
-      listEl.appendChild(head); listEl.appendChild(body);
+      if (q && token && !items.length) return;
+      var open = !!token && (q ? true : openFolder === g.key);   // a search opens every folder with a match
+      var head = document.createElement('button'); head.type = 'button'; head.className = 'fhead' + (open ? ' on' : ''); head.style.color = g.color;
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      head.innerHTML = '<svg class="fic" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.2l2 2.2H17a2 2 0 0 1 2 2V13a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="currentColor"/></svg><span>' + g.label + '</span><span class="ct">' + (token ? items.length : '') + '</span><span class="car">' + (open ? '&#9660;' : '&#9658;') + '</span>';
+      head.onclick = function () {
+        if (!token) { window.openAuth('login'); return; }
+        if (q) return;
+        openFolder = open ? null : g.key; openId = null; renderList();
+        var on = listEl.querySelector('.fhead.on'); if (on) listEl.scrollTop = on.offsetTop - listEl.offsetTop;
+      };
+      listEl.appendChild(head);
+      if (!open) return;
+      var body = document.createElement('div'); body.className = 'fbody'; listEl.appendChild(body);
+      if (!items.length) body.innerHTML = '<div class="empty">' + (g.key === 'sample' ? 'Empty. Drag across a wave to make a sample.' : 'Empty. Press SAVE under ' + g.label.toLowerCase() + ' on a deck to keep it here.') + '</div>';
       items.forEach(function (r) { addRow(body, r, g); });
     });
   }
@@ -1703,7 +1714,7 @@
   if (hasToken()) {
     btn.textContent = 'Log out';
     try {
-      fetch('/api/v1/me?token=' + encodeURIComponent(localStorage.getItem(KEY))).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      fetch('/api/v1/me?token=' + encodeURIComponent(localStorage.getItem(KEY))).then(function (r) { if (r.ok) return r.json(); if (r.status === 401 || r.status === 404) return null; throw new Error('busy'); }).then(function (d) {
         if (!d) { try { localStorage.removeItem(KEY); } catch (e) {} btn.textContent = 'Log in'; return; }
         if (d.is_admin && !document.getElementById('navAdmin')) {
           var ad0 = document.createElement('a');
