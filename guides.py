@@ -241,7 +241,7 @@ MIXING_BODY = """
 </ol>
 
 <h2>Doing this in Stemline101</h2>
-<p>Songs are matched to 120 BPM when they load, so two songs start out at the same speed. Press SYNC to line a deck's beat up with the other deck, and drag the waves on the screen to choose where each deck starts. The TEMPO slider changes a deck's speed, and its pitch moves with it. There is no separate key control, so pick songs whose keys already fit. <a href="/">Open the decks</a> and try loading stems from two different songs. If your stems sound rough, our guide to <a href="/guides/getting-cleaner-stems">getting cleaner stems</a> can help.</p>
+<p>Songs are matched to 120 BPM when they load, so two songs start out at the same speed. Press SYNC to line a deck's beat up with the other deck, and drag the waves on the screen to choose where each deck starts. The TEMPO slider changes a deck's speed, and its pitch moves with it unless KEY LOCK is on. There is no separate key control, so pick songs whose keys already fit. <a href="/">Open the decks</a> and try loading stems from two different songs. If your stems sound rough, our guide to <a href="/guides/getting-cleaner-stems">getting cleaner stems</a> can help.</p>
 """
 
 CLEANER_BODY = """

@@ -37,7 +37,10 @@ ABOUT_HTML = """
   <li><strong>Upload and split</strong> — Drop in an MP3 or WAV and Stemline101 automatically separates it into four stems: vocals, drums, bass, and instruments (guitars, keys, synths, and everything else).</li>
   <li><strong>Build a personal stem library</strong> — Press SAVE under a stem to keep it in your Library, so you can load it again without re-splitting the song.</li>
   <li><strong>Mix live</strong> — Load stems from different songs onto two DJ-style decks. Every stem has its own fader, mute, and solo, and a crossfader blends the two decks in real time.</li>
-  <li><strong>Tempo matching and SYNC</strong> — Songs are matched to 120 BPM when they load. Each deck has a tempo slider, and SYNC lines its beat up with the other deck.</li>
+  <li><strong>Tempo matching and SYNC</strong> — Songs are matched to 120 BPM when they load. Each deck has a tempo slider, and SYNC lines its beat up with the other deck. KEY LOCK keeps the song in its own key when you change the speed.</li>
+  <li><strong>Hot cues and loops</strong> — Save four spots in a song and jump back to them, or repeat 1, 2, 4 or 8 beats.</li>
+  <li><strong>Make samples</strong> — Highlight a piece of any stem, name it, and keep it in your Library.</li>
+  <li><strong>Headphone cue</strong> — Hear a deck in your headphones before the room does (Chrome or Edge on a computer).</li>
   <li><strong>Download your stems</strong> — Export separated stems for use in your own DAW, video projects, or live sets.</li>
 </ul>
 
@@ -139,6 +142,15 @@ FAQ_HTML = """
 
 <h2>Do my saved stems stick around?</h2>
 <p>Yes, any stem you save is stored to your account library so you can reload it anytime without re-splitting the track.</p>
+
+<h2>How do I rename or delete a saved stem?</h2>
+<p>Open its folder in the Library and click the stem's name. Type a new name and press RENAME, or press DELETE to remove it.</p>
+
+<h2>How do I make a sample?</h2>
+<p>Pause the deck, drag across a wave on the screen to highlight a piece, then right-click it, type a name and press SAVE. On a phone, the name box opens when you lift your finger. It goes in the SAMPLES folder in your Library. Free accounts save 2 samples a month, and Premium is unlimited.</p>
+
+<h2>What are the HOT CUE and LOOP buttons for?</h2>
+<p>Press an empty HOT CUE button to save a spot in the song, and press it again to jump back there. A LOOP button repeats 1, 2, 4 or 8 beats until you press it again. The <a href="/#how-to-use">how-to on the front page</a> covers every button.</p>
 
 <h2>Can I remove the vocals from a song?</h2>
 <p>Yes. Split the song, then press MUTE under VOCALS for an instrumental. <a href="/guides/how-to-remove-vocals-from-a-song">Here is how</a>.</p>

@@ -81,7 +81,7 @@ MORE_GUIDES = [
 <p>Load the foundation stems onto Deck A with LOAD A, then put the vocal on Deck B with LOAD B. Resist the urge to use everything. Two basslines or two lead vocals at the same time make the mix muddy and confusing.</p>
 
 <h2>Step 4: Match tempo and key</h2>
-<p>Songs are matched to 120 BPM when they load, so the vocal and the foundation start at the same speed. If you move one deck's TEMPO slider, press SYNC on the other deck to match it. Then listen for key clashes. The decks do not have a key control, so if the vocal sounds off against the chords, try a different song in a closer key.</p>
+<p>Songs are matched to 120 BPM when they load, so the vocal and the foundation start at the same speed. If you move one deck's TEMPO slider, press SYNC on the other deck to match it. Turn on KEY LOCK if you do not want the pitch to move with the speed. Then listen for key clashes. The decks do not have a key control, so if the vocal sounds off against the chords, try a different song in a closer key.</p>
 
 <h2>Step 5: Line up the downbeats</h2>
 <p>Even at the same tempo, the two parts need to start on the same beat. Songs are built in phrases of 4, 8, or 16 bars. Start the vocal where one of its phrases begins, and line that up with the start of a phrase in the foundation. If it feels slightly early or late, drag that deck's waves on the screen until the downbeats hit together.</p>
@@ -200,6 +200,9 @@ MORE_GUIDES = [
 <h2>Technique 5: Building energy by adding parts</h2>
 <p>A simple way to make a set feel like it is going somewhere is to add stems one at a time. Start with drums and bass, add the instruments stem, and save the vocal for last. Each new element lifts the energy without raising the overall volume.</p>
 
+<h2>Technique 6: Hot cues and loops</h2>
+<p>Save the start of a chorus or a drum break as a HOT CUE, then press the same button to jump straight back to it. Press a LOOP button to repeat 1, 2, 4 or 8 beats, which gives you more time to bring in the next song. Press it again and the song carries on.</p>
+
 <h2>Keep the mix clean</h2>
 <ul>
   <li><strong>One bass at a time.</strong> Always.</li>
@@ -212,7 +215,7 @@ MORE_GUIDES = [
 <p>Bring new parts in on the first beat of a phrase, usually every 8 or 16 bars. Transitions that land on a phrase boundary sound intentional, and transitions that land mid-phrase sound sloppy even when the tempo is perfectly matched.</p>
 
 <h2>Practice and monitoring</h2>
-<p>A separate headphone output lets you listen to a stem privately before it goes out to the room. The Stemline 101 decks play through one output, so set up your next song before the set and use the waves on the screen to see where it starts. Practice your moves at home with a few favorite songs until bringing parts in and out feels automatic.</p>
+<p>A separate headphone output lets you listen to a stem privately before it goes out to the room. On the Stemline 101 decks, press the headphones button to hear a deck in your headphones while the crossfader keeps it away from the room. You need headphones and speakers connected as two separate outputs, and Chrome or Edge on a computer. Practice your moves at home with a few favorite songs until bringing parts in and out feels automatic.</p>
 
 <h2>A note on rights</h2>
 <p>Performing mixes built from other people's recordings can require licenses, depending on where and how you play. Venues often hold the licenses for live performances, but check the rules for anything you record, stream, or release.</p>
