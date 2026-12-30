@@ -126,6 +126,10 @@ async def privacy_policy():
 async def about_page():
     return with_menu(ABOUT_HTML, "/about")
 
+@router.get("/how-to-sample", response_class=HTMLResponse)
+async def how_to_sample_page():
+    return page_file("how_to_sample.html", "/how-to-sample")
+
 @router.get("/faq", response_class=HTMLResponse)
 async def faq_page():
     return with_menu(FAQ_HTML, "/faq")
@@ -153,7 +157,7 @@ async def robots_txt():
 @router.get("/sitemap.xml", response_class=Response)
 async def sitemap_xml():
     pages = [
-        "", "about", "faq", "contact", "privacy", "terms",
+        "", "how-to-sample", "about", "faq", "contact", "privacy", "terms",
         "guides",
         "guides/what-are-stems",
         "guides/how-ai-stem-separation-works",

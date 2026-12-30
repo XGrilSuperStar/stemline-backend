@@ -147,7 +147,7 @@ FAQ_HTML = """
 <p>Open its folder in the Library and click the stem's name. Type a new name and press RENAME, or press DELETE to remove it.</p>
 
 <h2>How do I make a sample?</h2>
-<p>Pause the deck, drag across a wave on the screen to highlight a piece, then right-click it, type a name and press SAVE. On a phone, the name box opens when you lift your finger. It goes in the SAMPLES folder in your Library. Free accounts save 2 samples a month, and Premium is unlimited.</p>
+<p>Pause the deck, drag across a wave on the screen to highlight a piece, then right-click it, type a name and press SAVE. On a phone, the name box opens when you lift your finger. It goes in the SAMPLES folder in your Library. <a href="/how-to-sample">See the steps with pictures</a>. Free accounts save 2 samples a month, and Premium is unlimited.</p>
 
 <h2>What are the HOT CUE and LOOP buttons for?</h2>
 <p>Press an empty HOT CUE button to save a spot in the song, and press it again to jump back there. A LOOP button repeats 1, 2, 4 or 8 beats until you press it again. The <a href="/#how-to-use">how-to on the front page</a> covers every button.</p>

@@ -362,7 +362,7 @@
   <a class="brand" href="/"><svg class="mark" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="30" y1="110" x2="190" y2="110"><stop offset="0%" stop-color="#FFB020"/><stop offset="100%" stop-color="#3CFDE0"/></linearGradient></defs><circle cx="110" cy="110" r="98" fill="#0E1013"/><circle cx="110" cy="110" r="98" fill="none" stroke="#3ab6ff" stroke-width="4" opacity="0.6"/><g stroke="url(#wg)" stroke-width="10" stroke-linecap="round" fill="none"><line x1="40" y1="110" x2="40" y2="110"/><line x1="60" y1="90" x2="60" y2="130"/><line x1="80" y1="65" x2="80" y2="155"/><line x1="100" y1="100" x2="100" y2="120"/><line x1="120" y1="45" x2="120" y2="175"/><line x1="140" y1="80" x2="140" y2="140"/><line x1="160" y1="95" x2="160" y2="125"/><line x1="180" y1="105" x2="180" y2="115"/></g></svg><span>STEMLINE 101</span></a>
   <nav>
     <a href="#how-to-use">How to use</a>
-    <a href="#how-to-sample" id="toSample">How to sample</a>
+    <a href="/how-to-sample">How to sample</a>
     <a href="/decks" class="here">Decks</a>
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
@@ -504,6 +504,9 @@
     <li><b>DOWNLOAD MIX AS ONE MP3</b> (Premium) saves everything loaded on both decks as one file, using the faders, mutes, tempo and crossfader the way you have them set. With one song loaded, you get all of its stems together.</li>
   </ul>
 
+  <h3>How to make a sample</h3>
+  <p>Pause the deck, drag across a wave, right-click it, name it and press SAVE. <a href="/how-to-sample">See the steps with pictures</a>.</p>
+
   <h3>How to use hot cues and loops</h3>
   <ol>
     <li><b>Save a spot.</b> While the song plays, press HOT CUE 1 at a part you like, such as the start of the chorus. The button lights up.</li>
@@ -521,16 +524,6 @@
     <li><b>Download or delete a stem.</b> Click its name, then press DOWNLOAD or DELETE. It asks if you are sure before deleting.</li>
   </ul>
 
-  </details>
-  <details open id="how-to-sample"><summary><h2 style="display:inline">HOW TO SAMPLE</h2></summary>
-  <ol>
-    <li>Load a song and <b>pause</b> the deck.</li>
-    <li><b>Drag across a wave</b> on the screen to highlight the piece you want.</li>
-    <li><b>Right-click</b> the highlighted piece. On a phone, the name box opens when you lift your finger.</li>
-    <li>Press PLAY in the box to hear it, type a name, and press <b>SAVE</b>.</li>
-    <li>Find it in your Library, in the <b>SAMPLES</b> folder. Press its play button to play it over whatever is on the decks, or LOAD A or LOAD B to put it on a deck.</li>
-  </ol>
-  <p>Free accounts save 2 samples a month, and Premium is unlimited. Downloading a sample needs Premium.</p>
   </details>
   <details><summary><h2 style="display:inline">WHAT YOU CAN DO WITH STEMS</h2></summary>
   <div class="uses">
@@ -1628,8 +1621,6 @@
       bd.style.backgroundSize = '128px 128px, auto';
     } catch (e) {}
   })();
-
-  $('#toSample').addEventListener('click', function () { $('#how-to-sample').open = true; });   // in case it was folded shut
 
   /* ---------- pricing buttons ---------- */
   Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (b) {

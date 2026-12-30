@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="How to sample a song with Stemline 101: split it into stems, highlight a drum break or vocal phrase, name it and save it. Works in your browser.">
+<title>How to Sample a Song — Stemline101</title>
+<link rel="canonical" href="https://stemline101.com/how-to-sample">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stemline101">
+<meta property="og:title" content="How to Sample a Song — Stemline101">
+<meta property="og:description" content="How to sample a song with Stemline 101: split it into stems, highlight a drum break or vocal phrase, name it and save it. Works in your browser.">
+<meta property="og:url" content="https://stemline101.com/how-to-sample">
+<meta property="og:image" content="https://stemline101.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How to Sample a Song — Stemline101">
+<meta name="twitter:description" content="How to sample a song with Stemline 101: split it into stems, highlight a drum break or vocal phrase, name it and save it. Works in your browser.">
+<meta name="twitter:image" content="https://stemline101.com/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0B0B0D; --surface: #131316; --surface-2: #1a1a1e; --line: rgba(216,220,226,0.12);
+    --chrome: #E6E9EE; --chrome-dim: rgba(216,220,226,0.62); --steel: #6B7078;
+    --ember: #B8562E; --amber: #E7A33E; --amber-soft: rgba(231,163,62,0.12);
+    --concrete-line: rgba(216,220,226,0.14); --vu-amber: #E7A33E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--void); color: var(--chrome);
+    font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--amber); }
+  [hidden] { display: none !important; }
+
+  /* ===== site nav + footer (same as the other pages) ===== */
+  footer.site-footer { padding: 3rem 2.5rem; text-align: center; color: rgba(237,227,206,0.4); font-size: 0.82rem; border-top: 1px solid rgba(237,227,206,0.08); font-family: 'JetBrains Mono', monospace; margin-top: 4rem; }
+  @media (max-width: 700px) { footer.site-footer { padding: 2rem 1rem; } }
+
+  /* ===== hero ===== */
+  main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+  .hero { text-align: center; padding: 4rem 0 2.2rem; }
+  .eyebrow { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--amber); background: var(--amber-soft); border: 1px solid rgba(231,163,62,0.3); border-radius: 999px; padding: 0.3rem 0.85rem; }
+  h1 { margin: 1.1rem auto 0.9rem; max-width: 18ch; font-size: clamp(2.2rem, 5.4vw, 3.6rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+  .lede { margin: 0 auto; max-width: 54ch; font-size: 1.1rem; color: var(--chrome-dim); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1rem;
+    padding: 0.85rem 1.5rem; border-radius: 10px; border: 1px solid transparent; transition: filter .15s, background .15s; text-decoration: none; }
+  .btn:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .btn-solid { background: var(--amber); color: #1a1204; font-size: 0.92rem; padding: 0.65rem 1.1rem; }
+  /* ===== picture steps ===== */
+  .shot { margin: 0 0 1rem; border-radius: 10px; border: 1px solid var(--line); display: block; width: 100%; height: auto; }
+
+  /* ===== sections below ===== */
+  section.block { margin: 5rem auto 0; }
+  section.block > h2 { margin: 0 0 0.5rem; text-align: center; font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  section.block > p.sub { margin: 0 auto 2rem; max-width: 56ch; text-align: center; color: var(--chrome-dim); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+  .card .ico { width: 40px; height: 40px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.9rem; }
+  .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; color: #fff; }
+  .card p { margin: 0; font-size: 0.93rem; color: var(--chrome-dim); }
+  .tipbox { max-width: 760px; margin: 1.6rem auto 0; padding: 1rem 1.2rem; font-size: 0.93rem; color: var(--chrome); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 10px; }
+  .tipbox b { color: var(--amber); }
+  .steps { max-width: 760px; margin: 0 auto; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 0.2rem 0 1.1rem 3rem; color: var(--chrome-dim); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--amber-soft); color: var(--amber); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+  .steps b { color: var(--chrome); font-weight: 600; }
+  .faq { max-width: 760px; margin: 0 auto; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+  .faq summary { cursor: pointer; font-weight: 600; color: #fff; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--amber); font-size: 1.3rem; line-height: 1; }
+  .faq details[open] summary::after { content: '\2212'; }
+  .faq p { margin: 0.7rem 0 0; color: var(--chrome-dim); font-size: 0.95rem; }
+  .cta { text-align: center; padding: 3rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+  .cta h2 { margin: 0 0 0.5rem; font-size: 1.7rem; color: #fff; }
+  .cta p { margin: 0 auto 1.4rem; max-width: 48ch; color: var(--chrome-dim); }
+
+  @media (max-width: 760px) {
+    main { padding: 0 1rem; }
+    .hero { padding: 2.4rem 0 1.4rem; }
+    .grid3 { grid-template-columns: 1fr; }
+  }
+  .hero .btn { margin-top: 1.6rem; }
+</style>
+</head>
+<body>
+<!-- SITE_HEADER -->
+<main>
+<section class="hero">
+  <span class="eyebrow">Sampling</span>
+  <h1>How to sample a song</h1>
+  <p class="lede">Grab a drum break, a vocal hook or a bass riff out of any stem, name it, and play it over your mix.</p>
+  <a class="btn btn-solid" href="/">Open the decks</a>
+</section>
+
+<section class="block" style="margin-top:2rem">
+  <h2>Highlight, name, save</h2>
+  <p class="sub">It all happens right on the decks.</p>
+  <div class="grid3">
+    <div class="card"><img class="shot" src="/static/sample-highlight.webp" width="808" height="480" alt="A piece of the vocals wave highlighted on the Stemline 101 screen"><div class="ico">1</div><h3>Highlight it</h3><p>Pause the deck, then drag across a wave to pick the piece you want.</p></div>
+    <div class="card"><img class="shot" src="/static/sample-name.webp" width="808" height="480" alt="The save sample box with a name typed in"><div class="ico">2</div><h3>Name it</h3><p>Right-click the highlighted piece. Press PLAY to hear it, type a name and press SAVE.</p></div>
+    <div class="card"><img class="shot" src="/static/sample-library.webp" width="808" height="480" alt="The sample in the SAMPLES folder of the Library"><div class="ico">3</div><h3>Use it</h3><p>Find it in the SAMPLES folder. Play it over the mix, or load it onto a deck.</p></div>
+  </div>
+  <div class="tipbox"><b>On a phone?</b> There is no right-click. The name box opens by itself when you lift your finger.</div>
+</section>
+
+<section class="block">
+  <h2>Step by step</h2>
+  <p class="sub">Free accounts save 2 samples a month. Premium is unlimited.</p>
+  <ol class="steps">
+    <li><b>Log in</b> and drop a song in the red box. It splits into vocals, drums, bass and instruments. You can also load a stem you already saved.</li>
+    <li><b>Find the part.</b> Press PLAY and listen. Press SOLO under a stem to hear it alone.</li>
+    <li><b>Pause the deck.</b> While it is playing, dragging moves the song instead.</li>
+    <li><b>Drag across the wave</b> to highlight the piece you want.</li>
+    <li><b>Right-click</b> the highlighted piece and press PLAY to check it. If it is not quite right, press CANCEL and drag again.</li>
+    <li><b>Type a name and press SAVE.</b> It goes in the SAMPLES folder in your Library.</li>
+    <li><b>Play it.</b> Press its play button to drop it over whatever is on the decks, or press LOAD A or LOAD B to put it on a deck.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <h2>What to sample</h2>
+  <p class="sub">Three easy ones to start with.</p>
+  <div class="grid3">
+    <div class="card"><h3>A drum break</h3><p>Use the drums stem. Look for a bar or two with a steady beat, and start right before the first hit.</p></div>
+    <div class="card"><h3>A vocal hook</h3><p>Use the vocals stem. Pick a short phrase and leave the last word room to finish.</p></div>
+    <div class="card"><h3>A bass riff</h3><p>Use the bass stem. End where the pattern would start again, so it repeats cleanly.</p></div>
+  </div>
+  <div class="tipbox"><b>Want to go deeper?</b> Read the guide on <a href="/guides/how-to-sample-drum-breaks-and-vocal-phrases">sampling drum breaks and vocal phrases</a>.</div>
+</section>
+
+<section class="block">
+  <h2>Questions</h2>
+  <p class="sub">&nbsp;</p>
+  <div class="faq">
+    <details><summary>Will my sample be in time with the mix?</summary><p>Songs are matched to 120 BPM when they load, and your sample is cut at that speed. When you play it from the Library, it follows the tempo of the deck that is playing.</p></details>
+    <details><summary>How do I rename or delete a sample?</summary><p>Open the SAMPLES folder and click the sample's name. You can rename or delete it there.</p></details>
+    <details><summary>Can I download my samples?</summary><p>Yes, with Premium. Click the sample's name and press DOWNLOAD.</p></details>
+    <details><summary>Can I use samples in music I release?</summary><p>A sample is a piece of someone else's recording, so you usually need permission to release or sell it. See the <a href="/terms">Terms of Service</a>.</p></details>
+  </div>
+</section>
+
+<section class="block">
+  <div class="cta">
+    <h2>Got a song in mind?</h2>
+    <p>Split it, highlight your favorite part and make your first sample.</p>
+    <a class="btn btn-solid" href="/">Make a sample</a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div style="display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;">
+    <a href="/privacy" style="color: inherit; text-decoration: underline;">Privacy Policy</a>
+    <a href="/terms" style="color: inherit; text-decoration: underline;">Terms of Service</a>
+    <a href="/about" style="color: inherit; text-decoration: underline;">About</a>
+    <a href="/faq" style="color: inherit; text-decoration: underline;">FAQ</a>
+    <a href="/guides" style="color: inherit; text-decoration: underline;">Guides</a>
+    <a href="/contact" style="color: inherit; text-decoration: underline;">Contact</a>
+  </div>
+  <div style="margin-top: 0.8rem;">&copy; 2026 stemline101.com. All rights reserved.</div>
+</footer>
+</body>
+</html>
