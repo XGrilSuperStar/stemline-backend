@@ -222,9 +222,6 @@ CONTACT_HTML = """
   <li>For account or billing questions, write from the email address you signed up with.</li>
   <li>For a rights or takedown concern, include a link to the content and a description of the issue.</li>
 </ul>
-
-<h2>Helpful links</h2>
-<p><a href="/faq">FAQ</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
 </body>
 </html>
 """

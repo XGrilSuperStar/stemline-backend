@@ -365,11 +365,7 @@
     <a href="/decks" class="here">Decks</a>
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
-    <a href="/guides">Guides</a>
     <a href="#pricing">Pricing</a>
-    <a href="/about">About</a>
-    <a href="/faq">FAQ</a>
-    <a href="/contact">Contact</a>
     <span id="authTier" style="font:600 0.75rem 'JetBrains Mono',monospace;color:var(--chrome-dim);display:none"></span>
     <a href="#" id="authBtn" style="color:var(--amber)">Log in</a>
   </nav>
@@ -478,6 +474,7 @@
 </style>
 <section class="howto" id="how-to-use">
   <details open><summary><h2 style="display:inline">HOW TO USE STEMLINE 101</h2></summary>
+  <p><a href="#how-to-sample" id="toSample" style="color:var(--cyan);font-weight:700">Jump to: How to make a sample &#8595;</a></p>
   <p>Stemline 101 splits any song into separate stems (vocals, drums, bass and instruments) and gives you a two-deck mixing board to play with them. Mute the vocals for a karaoke track, solo just the drums, or blend parts from two different songs.</p>
 
   <h3>Quick start</h3>
@@ -507,16 +504,6 @@
     <li><b>DOWNLOAD MIX AS ONE MP3</b> (Premium) saves everything loaded on both decks as one file, using the faders, mutes, tempo and crossfader the way you have them set. With one song loaded, you get all of its stems together.</li>
   </ul>
 
-  <h3>How to make a sample</h3>
-  <ol>
-    <li>Load a song and <b>pause</b> the deck.</li>
-    <li><b>Drag across a wave</b> on the screen to highlight the piece you want.</li>
-    <li><b>Right-click</b> the highlighted piece. On a phone, the name box opens when you lift your finger.</li>
-    <li>Press PLAY in the box to hear it, type a name, and press <b>SAVE</b>.</li>
-    <li>Find it in your Library, in the <b>SAMPLES</b> folder. Press its play button to play it over whatever is on the decks, or LOAD A or LOAD B to put it on a deck.</li>
-  </ol>
-  <p>Free accounts save 2 samples a month, and Premium is unlimited. Downloading a sample needs Premium.</p>
-
   <h3>How to use hot cues and loops</h3>
   <ol>
     <li><b>Save a spot.</b> While the song plays, press HOT CUE 1 at a part you like, such as the start of the chorus. The button lights up.</li>
@@ -534,6 +521,16 @@
     <li><b>Download or delete a stem.</b> Click its name, then press DOWNLOAD or DELETE. It asks if you are sure before deleting.</li>
   </ul>
 
+  </details>
+  <details open id="how-to-sample"><summary><h2 style="display:inline">HOW TO MAKE A SAMPLE</h2></summary>
+  <ol>
+    <li>Load a song and <b>pause</b> the deck.</li>
+    <li><b>Drag across a wave</b> on the screen to highlight the piece you want.</li>
+    <li><b>Right-click</b> the highlighted piece. On a phone, the name box opens when you lift your finger.</li>
+    <li>Press PLAY in the box to hear it, type a name, and press <b>SAVE</b>.</li>
+    <li>Find it in your Library, in the <b>SAMPLES</b> folder. Press its play button to play it over whatever is on the decks, or LOAD A or LOAD B to put it on a deck.</li>
+  </ol>
+  <p>Free accounts save 2 samples a month, and Premium is unlimited. Downloading a sample needs Premium.</p>
   </details>
   <details><summary><h2 style="display:inline">WHAT YOU CAN DO WITH STEMS</h2></summary>
   <div class="uses">
@@ -1631,6 +1628,8 @@
       bd.style.backgroundSize = '128px 128px, auto';
     } catch (e) {}
   })();
+
+  $('#toSample').addEventListener('click', function () { $('#how-to-sample').open = true; });   // in case it was folded shut
 
   /* ---------- pricing buttons ---------- */
   Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (b) {

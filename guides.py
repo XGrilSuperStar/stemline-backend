@@ -50,7 +50,6 @@ BASE = """<!DOCTYPE html>
   <a href="/guides/how-ai-stem-separation-works">How AI separation works</a> ·
   <a href="/guides/mixing-stems-bpm-and-key">BPM and key basics</a> ·
   <a href="/guides/getting-cleaner-stems">Getting cleaner stems</a>%%MOREGUIDES%%</p>
-  <p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
 </div>
 <div id="cookie-banner" style="position:fixed; bottom:0; left:0; right:0; background:#1a1a1a; color:#eee; padding:1rem 1.5rem; border-top:1px solid #333; font-family: system-ui, sans-serif; font-size:0.9rem; z-index:9999; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
   <span>We use cookies for essential site function and, with your consent, for advertising. See our <a href="/privacy" style="color:#f0a500;">Privacy Policy</a>.</span>

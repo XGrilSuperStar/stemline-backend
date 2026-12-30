@@ -38,11 +38,7 @@ _HEADER = r"""<header class="site-nav">
     <a href="/">Decks</a>
     <a href="/notation-viewer">Sheet music</a>
     <a href="/audio-to-midi">Audio to MIDI</a>
-    <a href="/guides">Guides</a>
     <a href="/#pricing">Pricing</a>
-    <a href="/about">About</a>
-    <a href="/faq">FAQ</a>
-    <a href="/contact">Contact</a>
     <span id="authTier" style="font:600 0.75rem 'JetBrains Mono',monospace;color:var(--chrome-dim);display:none"></span>
     <a href="/#login" id="authBtn" style="color:var(--amber)">Log in</a>
   </nav>
@@ -89,6 +85,13 @@ _PAGE_STYLE = """<style>
 MARK = "<!-- SITE_HEADER -->"
 
 
+# The same bottom links as the front page, for the plain text pages
+_FOOTER = """<footer style="margin-top:3rem;padding-top:1.5rem;border-top:1px solid #333;display:flex;flex-wrap:wrap;gap:0.6rem 1.2rem;justify-content:center;font-size:0.9rem">
+  <a href="/privacy">Privacy Policy</a> <a href="/terms">Terms of Service</a> <a href="/about">About</a> <a href="/faq">FAQ</a> <a href="/guides">Guides</a> <a href="/contact">Contact</a>
+</footer>
+"""
+
+
 def header_html(here: str = "") -> str:
     if here:
         return _HEADER.replace(f'<a href="{here}">', f'<a href="{here}" class="here">', 1)
@@ -103,7 +106,7 @@ def with_menu(html: str, here: str = "") -> str:
     html = html.replace("</head>", _FONTS + _STYLE + _PAGE_STYLE + "</head>", 1)
     html = html.replace("<body>", '<body class="with-menu">\n' + header_html(here) + '\n<div class="menu-page">', 1)
     head, sep, tail = html.rpartition("</body>")
-    return head + "</div>\n" + sep + tail
+    return head + _FOOTER + "</div>\n" + sep + tail
 
 
 def page_file(name: str, here: str = "") -> HTMLResponse:
