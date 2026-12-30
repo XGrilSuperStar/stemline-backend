@@ -302,7 +302,7 @@ MORE_GUIDES = [
 <p>Soloing a stem is also a way to hear what a player is doing. Solo the bass to catch the exact notes, or solo the drums to work out a fill. Hearing the part alone is much easier than trying to pick it out of a full mix. Then alternate: listen to the isolated part, play it yourself, and then play along with the full band.</p>
 
 <h2>Slow it down</h2>
-<p>A hard passage is easier to learn at a slower speed. Lower the TEMPO slider until you can play it cleanly, then gradually speed it back up. On the Stemline 101 decks the pitch drops as the song slows down, so use it to learn the rhythm and the fingering. To stay in tune with the song, load the stem you downloaded into a music program that can slow it down without changing the pitch.</p>
+<p>A hard passage is easier to learn at a slower speed. Lower the TEMPO slider until you can play it cleanly, then gradually speed it back up. Turn on KEY LOCK first and the song stays in the same key at any speed, so you can play along in tune.</p>
 
 <h2>Change the key to suit you</h2>
 <p>If a song sits too high for your voice or in an awkward key for your instrument, download the stems and shift the pitch by a few semitones in a music program until it feels comfortable. The Stemline 101 decks do not have a key control. Moving a song down a step or two is a common way for singers to find the right range.</p>
@@ -327,6 +327,158 @@ MORE_GUIDES = [
 <p>If you want to see the notes as well as hear them, Stemline101 offers sheet music and tablature as a Premium feature, built from the separated stems.</p>
 
 <p>Ready to practice? <a href="/">Split a song in Stemline101</a>.</p>
+""",
+    },
+    {
+        "slug": "how-to-make-a-karaoke-track",
+        "short": "Make a karaoke track",
+        "title": "How to Make a Karaoke Track from Any Song",
+        "desc": "Make your own karaoke track: remove the lead vocal, keep it at the right speed, leave a quiet guide vocal, and set up for singing at home.",
+        "summary": "Take the singer out, set the speed, keep a quiet guide vocal if you want one, and get ready to sing.",
+        "body": """
+<h1>How to Make a Karaoke Track from Any Song</h1>
+<p class="lede">Karaoke catalogs never have every song. If yours is missing, you can make the backing track yourself from the real recording, with the original band still playing behind you.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>An MP3 or WAV of the song. A full-length, good-quality file works best.</li>
+  <li>A free Stemline 101 account to split it. Saving the finished track as one MP3 needs Premium, but you can sing along right from the page without it.</li>
+  <li>Speakers, and a microphone if you want your voice louder than the room.</li>
+</ul>
+
+<h2>Step 1: Split the song</h2>
+<p>Drop the song onto the red box on the <a href="/">decks</a>. After a few minutes it comes back as four stems: vocals, drums, bass, and instruments. They load onto a deck by themselves. Do this before your guests arrive, because each song takes a little while.</p>
+
+<h2>Step 2: Take the singer out</h2>
+<p>Press MUTE under VOCALS and play the song. You should hear the whole band with a gap where the singer was. Listen to one verse and one chorus all the way through, since choruses usually have the most voices stacked up and are where leftovers show.</p>
+
+<h2>Step 3: Decide whether you want a guide vocal</h2>
+<p>Many people sing better with a little help. Instead of muting the vocal, pull its fader down until you can just make it out. You will catch your entrances and stay on the melody, and the room will mostly hear you. A good test is to sing over it at normal volume. If you can still hear the original singer, lower the fader a bit more.</p>
+<p>For a song you know well, mute the vocal completely. For a duet, keep the guide vocal in, so one person can sing against the other part.</p>
+
+<h2>Step 4: Set the speed</h2>
+<p>This step is easy to miss. Songs are matched to 120 BPM when they load, which is great for mixing but may be faster or slower than the version you know. To put it back:</p>
+<ol>
+  <li>Turn on KEY LOCK, so the pitch stays put while you change the speed.</li>
+  <li>Look up the song's BPM, or tap along to the original and count the beats in 15 seconds, then multiply by four.</li>
+  <li>Move the TEMPO slider to that number. If the number is off the end of the slider, use double or half of it. A 70 BPM ballad, for example, goes at 140.</li>
+</ol>
+<p>Play it next to the original to check. If it feels right to sing, it is right.</p>
+
+<h2>Step 5: Balance the band</h2>
+<p>A karaoke mix is not the same as a finished record. The singer needs space and a beat to follow.</p>
+<ul>
+  <li><strong>Keep the drums clear.</strong> They hold everyone in time, especially after a long gap between verses.</li>
+  <li><strong>Bring the instruments down slightly</strong> if guitars or keyboards cover the voice.</li>
+  <li><strong>Leave the bass alone</strong> unless it booms in the room. Singers use it to find the note more than they realize.</li>
+</ul>
+
+<h2>Step 6: Save it or play it live</h2>
+<p>With Premium, press DOWNLOAD MIX AS ONE MP3. It saves the song the way you have it set, including the muted vocal, the fader levels, the tempo, and KEY LOCK. Give the file a clear name, such as the song title followed by "karaoke".</p>
+<p>On a free account, press SAVE under the drums, bass, and instruments to keep them in your Library. Next time, load those three onto a deck and skip the split completely.</p>
+
+<h2>What if the song is too high or too low?</h2>
+<p>This is the most common reason a song feels hard to sing. The decks do not have a separate key control. If you need a new key, download the three backing stems and shift them all by the same number of semitones in a music program. Two semitones down is a sensible first try for most voices. Do not shift the drums if you can avoid it, because they have no melody to match and sound best untouched.</p>
+
+<h2>Fixing common problems</h2>
+<ul>
+  <li><strong>You can still hear a ghost of the singer.</strong> That is echo and reverb left behind in the other stems. It nearly disappears once someone sings over it. Lowering the instruments a touch helps too.</li>
+  <li><strong>Background singers are gone as well.</strong> Lead and backing voices usually come out together in the vocals stem. Bring the vocals fader up a little to get some of them back.</li>
+  <li><strong>Backing voices are still there.</strong> Heavily processed harmonies can land in the instruments stem. Think of them as free backup singers.</li>
+  <li><strong>The track sounds thin.</strong> Try a better source file. A low-quality rip loses detail that no tool can put back. See <a href="/guides/getting-cleaner-stems">getting cleaner stems</a>.</li>
+</ul>
+
+<h2>Planning a karaoke night</h2>
+<p>Split six to ten songs ahead of time and save the stems. Pick a mix: a couple everyone can shout along to, some slower ones, and one or two duets. Open with something easy, because nobody wants to go first on a hard song. Keep the words handy on a phone or tablet from a licensed lyrics service, since the track itself has no lyrics on screen.</p>
+<p>For sound, put the speakers in front of the microphone, not behind it. A microphone pointed at a speaker is what causes that loud squeal.</p>
+
+<h2>A note on rights</h2>
+<p>Singing at home with friends is very different from selling karaoke tracks or posting them online. Taking out the vocal does not change who owns the song. Use music you own or have permission to use, and check the rules before you share a track or charge people to hear it.</p>
+
+<p>Got a song in mind? <a href="/">Split it in Stemline 101</a>, or read more about <a href="/guides/how-to-remove-vocals-from-a-song">removing vocals</a>.</p>
+""",
+    },
+    {
+        "slug": "how-to-make-a-remix-with-stems",
+        "short": "Make a remix",
+        "title": "How to Make a Remix with Stems: A Beginner's Guide",
+        "desc": "How to make your first remix: choose what to keep, build a new groove around the vocal, plan the arrangement, and finish it in a music program.",
+        "summary": "Pick what to keep from the original, build something new around it, and shape it into a full track.",
+        "body": """
+<h1>How to Make a Remix with Stems: A Beginner's Guide</h1>
+<p class="lede">A remix keeps the part of a song people love and changes the world around it. Stems make that possible without the original studio files, because you can pull the vocal, drums, bass, and instruments apart and choose what stays.</p>
+
+<h2>Remix or mashup?</h2>
+<p>They get mixed up a lot. A <a href="/guides/how-to-make-a-mashup">mashup</a> combines two or more existing songs. A remix starts with one song and adds new parts of your own, such as a different beat, a new bassline, or new chords. You can sketch either one on the decks. A full remix usually gets finished in a music program such as FL Studio, Ableton Live, GarageBand, or Audacity.</p>
+
+<h2>Step 1: Find the one thing worth keeping</h2>
+<p>Split the song, then press SOLO on each stem in turn and listen the whole way through. You are looking for the part that would still be recognizable on its own. It is often the vocal, but it might be a guitar line, a bass riff, or a single phrase before the chorus.</p>
+<p>Write down the time of each part you like. Beginners tend to keep too much. If the original drums, bass, and chords all stay, you have an edit, not a remix.</p>
+
+<h2>Step 2: Choose a direction</h2>
+<p>Decide what will be different before you start building. One clear idea is enough:</p>
+<ul>
+  <li><strong>Change the energy.</strong> Turn a slow ballad into something for a dance floor, or strip a loud song down to voice and piano.</li>
+  <li><strong>Change the rhythm.</strong> Put a straight song over a swung beat, or swap a busy drum part for a simple kick.</li>
+  <li><strong>Change the focus.</strong> Build the whole track around one line that only appeared once in the original.</li>
+</ul>
+
+<h2>Step 3: Test it quickly on the decks</h2>
+<p>Before you open a music program, find out whether the idea works. Load the vocal onto Deck A and try drums or a bassline from a different song on Deck B. Both are matched to 120 BPM when they load, so you can hear them together straight away. Press SYNC to line up the beats.</p>
+<p>Then try your vocal at different speeds. Turn on KEY LOCK and move the TEMPO slider. Some vocals come alive when they are faster, and others fall apart. A few minutes here can save hours later. Highlight any short phrase you want to repeat and <a href="/how-to-sample">save it as a sample</a>.</p>
+
+<h2>Step 4: Move the stems into your music program</h2>
+<p>Press SAVE under each stem you want, then open its folder in the Library, click its name, and press DOWNLOAD. Downloaded stems are at the song's original speed, not the 120 BPM you heard on the decks. That matters for the next part:</p>
+<ol>
+  <li>Set your project to the tempo you chose while testing.</li>
+  <li>Tell the program the original BPM of the stem, so it can stretch the audio to fit.</li>
+  <li>Slide the stem until its first strong beat lands exactly on a bar line.</li>
+  <li>Play it against a metronome for a full minute. If it drifts, the BPM you entered is slightly off.</li>
+</ol>
+
+<h2>Step 5: Build the new parts</h2>
+<p>Work in this order and stop when it feels full:</p>
+<ol>
+  <li><strong>Drums.</strong> Start with a kick and one other sound. Get a loop you could listen to for two minutes.</li>
+  <li><strong>Bass.</strong> Follow the root notes of the vocal melody and keep the rhythm simple. Leave room for the kick.</li>
+  <li><strong>Chords or a hook.</strong> Changing the chords under a familiar vocal is the fastest way to make it feel new. Try a minor chord where the original had a major one, and trust your ears.</li>
+  <li><strong>Small details.</strong> A reversed cymbal, a chopped vocal, or one echo at the end of a line. Add these last.</li>
+</ol>
+<p>If something clashes, check the key. Our guide to <a href="/guides/mixing-stems-bpm-and-key">BPM and key basics</a> explains which keys sit well together.</p>
+
+<h2>Step 6: Arrange it</h2>
+<p>A loop is not a song yet. Here is a simple plan you can copy for a first remix. Each block is counted in bars, with four beats to a bar.</p>
+<ul>
+  <li><strong>Intro, 16 bars:</strong> drums and one small sound. No vocal, or only a hint of it.</li>
+  <li><strong>Verse, 16 bars:</strong> bring in the vocal and a light bassline.</li>
+  <li><strong>Build, 8 bars:</strong> take the kick out and repeat a short vocal phrase.</li>
+  <li><strong>Main section, 16 bars:</strong> everything plays, including your new hook.</li>
+  <li><strong>Breakdown, 8 bars:</strong> just the vocal and chords, so people can breathe.</li>
+  <li><strong>Main section again, 16 bars:</strong> the same as before with one new thing added.</li>
+  <li><strong>Outro, 16 bars:</strong> remove parts one at a time until only drums are left.</li>
+</ul>
+<p>At 120 BPM that is a little over three minutes. Change something small every eight bars, and something big every sixteen.</p>
+
+<h2>Step 7: Make it sit together</h2>
+<ul>
+  <li><strong>Hide the bleed.</strong> A separated vocal can carry faint traces of the old drums. New drums playing at the same moments usually cover them.</li>
+  <li><strong>Cut the low end from the vocal.</strong> Roll it off below about 100 Hz with an EQ. There is little voice down there, only rumble.</li>
+  <li><strong>Trim the gaps.</strong> Silence the vocal stem between lines so leftover noise does not build up.</li>
+  <li><strong>Compare.</strong> Play a finished song you admire at the same volume. It will show you quickly whether your bass is too loud.</li>
+</ul>
+
+<h2>Mistakes almost everyone makes</h2>
+<ul>
+  <li>Using two basslines at once. Mute the old one.</li>
+  <li>Stretching a vocal too far. Past roughly 10 percent it can start to sound watery.</li>
+  <li>Adding more parts when the real problem is a weak drum loop.</li>
+  <li>Never finishing. A rough three-minute remix teaches you more than ten perfect eight-bar loops.</li>
+</ul>
+
+<h2>A note on rights</h2>
+<p>Practicing on a favorite song is a good way to learn. Releasing the result is another matter. An unofficial remix uses someone else's recording and songwriting, so you normally need permission from the rights holders before you publish or sell it. Remix contests and artists who share official stems are a great place to start, because the rules are written down for you.</p>
+
+<p>Ready to pull a song apart? <a href="/">Open Stemline 101</a>.</p>
 """,
     },
 ]
