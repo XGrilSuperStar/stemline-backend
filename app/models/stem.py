@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Column, DateTime, Float, Integer, String
 
 from app.core.database import Base
 
@@ -31,3 +31,5 @@ class Stem(Base):
     # full split it was saved out of. Lets My Stems group saved instruments
     # back under the song they came from instead of listing them flat.
     parent_stem_id = Column(Integer, nullable=True)
+    # The song's own tempo, worked out once and kept. 0 means none could be found.
+    bpm = Column(Float, nullable=True)

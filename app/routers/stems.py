@@ -21,7 +21,7 @@ from app.models import Stem, User
 from app.services.bass import _bass_engine2_enabled, _bass_engine2_job
 from app.services.merge import merge_stems
 from app.services.split_job import run_split_job
-from app.services.tempo import _BPM_CACHE, _detect_bpm, _stretch_to_bpm
+from app.services.tempo import _stretch_to_bpm, song_bpm
 
 logger = logging.getLogger(__name__)
 
@@ -233,7 +233,6 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
             else:
                 with open(stem_row.zip_path, "rb") as f:
                     audio_bytes = f.read()
-            detect_blobs = [audio_bytes]
         else:
             # Newer splits store .mp3 inside the zip, older ones .wav —
             # check both so old saved splits still work. The zip itself
@@ -253,14 +252,9 @@ def download_stem_instrument(stem_id: int, instrument: str, token: str = None, b
                 if not match:
                     raise HTTPException(status_code=404, detail=f"No {instrument} track in this split.")
                 audio_bytes = zf.read(match)
-                # Detect the song's tempo from ALL its stems together so every
-                # stem of one song gets the identical stretch and stays in sync.
-                detect_blobs = [zf.read(n) for n in names if n.lower().endswith((".mp3", ".wav"))]
         if bpm and instrument not in SAMPLE_INSTRUMENTS:   # samples are cut at deck tempo already
             try:
-                if stem_id not in _BPM_CACHE:
-                    _BPM_CACHE[stem_id] = _detect_bpm(detect_blobs)
-                src_bpm = _BPM_CACHE[stem_id]
+                src_bpm = song_bpm(stem_id)   # one tempo per song, so its stems stay in sync
                 if src_bpm:
                     audio_bytes, ext = _stretch_to_bpm(audio_bytes, ext, src_bpm, float(bpm))
             except Exception as te:
@@ -325,7 +319,8 @@ def save_stem_instrument(stem_id: int, instrument: str, token: str = None, with_
             track_name=f"{stem_row.track_name} ({label})",
             zip_path=r2_key,
             instrument=instrument,
-            parent_stem_id=stem_row.id
+            parent_stem_id=stem_row.id,
+            bpm=stem_row.bpm,
         )
         db.add(new_row)
         db.commit()

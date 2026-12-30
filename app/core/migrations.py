@@ -114,6 +114,14 @@ try:
 except Exception as e:
     logger.warning(f"Instrument column migration skipped or already applied: {e}")
 
+# One-time migration: add bpm column to stems table if missing
+try:
+    with engine.connect() as conn:
+        conn.execute(text("ALTER TABLE stems ADD COLUMN IF NOT EXISTS bpm DOUBLE PRECISION"))
+        conn.commit()
+except Exception as e:
+    logger.warning(f"bpm column migration skipped or already applied: {e}")
+
 # One-time migration: add orig_path column to stems table if missing
 try:
     with engine.connect() as conn:

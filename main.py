@@ -59,6 +59,10 @@ from guides import router as guides_router  # noqa: E402
 
 app.include_router(guides_router)
 
+from app.services.tempo import warm_up  # noqa: E402
+
+warm_up()
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 8080)))

@@ -227,6 +227,9 @@
   .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
   .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
   .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
+  .row button.ld.wait { background: #1e7f72; color: #fff; cursor: wait; animation: ldpulse 1s ease-in-out infinite alternate; }
+  @keyframes ldpulse { to { opacity: 0.55; } }
+  @media (prefers-reduced-motion: reduce) { .row button.ld.wait { animation: none; } }
   .row { gap: 5px; padding: 0.4rem 8px; }
   .lib-top b span { color: var(--chrome-dim); font-weight: 500; }
   .row button.t { flex: 1; min-width: 0; padding: 0.35rem 0.2rem; border: 0; background: none; box-shadow: none; color: var(--chrome); font: 600 0.85rem 'Inter', sans-serif; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1460,6 +1463,16 @@
     } catch (e) { if (run === prevRun) { stopPreview(); setStatus('Could not preview that stem.'); } }
   }
   var openId = null;   // the stem whose rename / download / delete panel is open
+  var loading = {};   // which LOAD buttons are busy, kept here so redrawing the list does not lose it
+  function paintLoad(k) { var b = listEl.querySelector('[data-ld="' + k + '"]'); if (!b) return; var on = !!loading[k]; b.textContent = on ? 'LOADING' : 'LOAD ' + k.charAt(0); b.disabled = on; b.classList.toggle('wait', on); }
+  function loadBtn(b, d, r, g) {
+    var k = d.side + r.id, on = !!loading[k]; b.dataset.ld = k; b.textContent = on ? 'LOADING' : 'LOAD ' + d.side; b.disabled = on; b.classList.toggle('wait', on);
+    b.onclick = async function () {
+      if (loading[k]) return;
+      loading[k] = true; paintLoad(k);
+      try { await d.loadStem(r, isSample(r) ? r.instrument.slice(7) : g.key); } finally { delete loading[k]; paintLoad(k); }
+    };
+  }
   function addRow(body, r, g) {
     var name = r.track_name || ('Stem ' + r.id), open = openId === r.id;
     var row = document.createElement('div'); row.className = 'row' + (open ? ' open' : ''); row.style.setProperty('--c', g.color);
@@ -1467,8 +1480,8 @@
     t.setAttribute('aria-expanded', open ? 'true' : 'false');
     t.onclick = function () { openId = open ? null : r.id; renderList(); };
     var pb = ib(prevId === r.id ? prevIcon : '&#9654;', 'Play this stem', '', function () { preview(r); }); pb.dataset.playId = r.id;
-    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; la.textContent = 'LOAD A'; la.onclick = function () { A.loadStem(r, isSample(r) ? r.instrument.slice(7) : g.key); };
-    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; lb.textContent = 'LOAD B'; lb.onclick = function () { B.loadStem(r, isSample(r) ? r.instrument.slice(7) : g.key); };
+    var la = document.createElement('button'); la.type = 'button'; la.className = 'ld'; loadBtn(la, A, r, g);
+    var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'ld'; loadBtn(lb, B, r, g);
     row.appendChild(pb); row.appendChild(t); row.appendChild(la); row.appendChild(lb);
     body.appendChild(row);
     if (!open) return;
