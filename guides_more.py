@@ -24,7 +24,7 @@ MORE_GUIDES = [
 
 <h2>Making an instrumental</h2>
 <ol>
-  <li>Upload an MP3 or WAV and let it split into stems.</li>
+  <li>Upload an MP3 or WAV. When the box asks which stems you want, leave it on ALL 4 STEMS and press SPLIT IT.</li>
   <li>The four stems load onto a deck by themselves when the split is done.</li>
   <li>Press MUTE under VOCALS.</li>
   <li>Play the song through and listen for leftovers. If you hear a faint echo of the voice, lowering the instruments fader a little can hide it.</li>

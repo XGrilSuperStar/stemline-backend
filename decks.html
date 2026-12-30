@@ -256,6 +256,11 @@
   .perf .lock, .perf .clr { font-size: 0.62rem; letter-spacing: 0.02em; }
   .perf .clr.on { background: var(--red); border-color: var(--red); color: #fff; }
   #hpList { flex-direction: column; }
+  #pickName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8eaee; font: 500 0.8rem 'Inter', sans-serif; }
+  #pickList { display: grid; grid-template-columns: 1fr 1fr; }
+  #pickList [data-pick="all"] { grid-column: 1 / -1; }
+  .sampbox #pickGo { background: var(--red); border-color: var(--red); color: #fff; }
+  .sampbox #pickGo:disabled { opacity: 0.4; cursor: default; }
   #hpList button { flex: none; padding: 0.5rem 0.6rem; text-align: left; font: 600 0.8rem 'Inter', sans-serif; }
 </style>
 <style>
@@ -450,6 +455,16 @@
     <div id="hpList"></div>
     <div><button type="button" id="hpX">CANCEL</button></div>
   </div>
+  <div class="sampbox" id="pickBox" role="dialog" aria-label="Which stems do you want?" hidden>
+    <b>WHICH STEMS DO YOU WANT?</b>
+    <span id="pickName"></span>
+    <div id="pickList">
+      <button type="button" data-pick="all">ALL 4 STEMS</button>
+      <button type="button" data-pick="vocals">VOCALS</button><button type="button" data-pick="drums">DRUMS</button>
+      <button type="button" data-pick="bass">BASS</button><button type="button" data-pick="other">INSTRUMENTS</button>
+    </div>
+    <div><button type="button" id="pickGo">SPLIT IT</button><button type="button" id="pickX">CANCEL</button></div>
+  </div>
   <form class="sampbox" id="sampBox" hidden>
     <b id="sampInfo"></b>
     <input type="text" id="sampName" maxlength="80" placeholder="Name your sample" aria-label="Sample name" autocomplete="off">
@@ -480,7 +495,7 @@
   <h3>Quick start</h3>
   <ol>
     <li><b>Log in or sign up.</b> Use the Log in button at the top of the page. A free account gets 5 song splits a month.</li>
-    <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the red DROP A SONG box, or click the box to browse. Splitting takes a few minutes. When it finishes, all four stems load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
+    <li><b>Drop in a song.</b> Drag an MP3 or WAV file onto the red DROP A SONG box, or click the box to browse. A box pops up asking which stems you want: all four, or just the ones you tap, like only the vocals. Press SPLIT IT. Splitting takes a few minutes. When it finishes, the stems you picked load onto a deck automatically: Deck A if it is empty, then Deck B if that is empty. If both decks already have a song, they go on the deck that is not playing. You can't pick the deck before splitting, but you can move stems later from your Library.</li>
     <li><b>Or load stems you saved.</b> Press SAVE under any stem to keep it in your Library. Then press LOAD A or LOAD B next to a saved stem to put it on that deck. Vocals go to the vocals fader, drums to the drums fader, and so on. This is how you mix stems from different songs.</li>
     <li><b>Press PLAY.</b> Start one deck or both. Each deck has its own PLAY and CUE buttons.</li>
     <li><b>Mix.</b> Move the crossfader between A and B, raise or lower each stem fader, and use MASTER for the overall volume.</li>
@@ -951,15 +966,16 @@
   };
 
   /* ---------- load a song (4 stems, tempo-matched on the server) ---------- */
-  Deck.prototype.load = async function (row) {
+  Deck.prototype.load = async function (row, pick) {   // pick: only these stems, or all of them
     var d = this;
     ensureCtx();
     d.pause(); d.pos = 0; d.cue = 0; d.hot = [null, null, null, null]; d.clearing = false; d.showHot(); d.loop = null; d.showLoop(); d.bufs = {}; d.peaks = null; d.speaks = null; d.duration = 0;
-    d.chanRow = { vocals: row.id, drums: row.id, bass: row.id, other: row.id };
+    var want = pick || STEMS; d.chanRow = {}; want.forEach(function (s) { d.chanRow[s] = row.id; });
     $('[data-song]', d.el).textContent = 'Loading…';
     setStatus('Loading ' + row.track_name + ' onto deck ' + d.side + '…');
     try {
       var got = await Promise.all(SOURCES.map(async function (s) {
+        if (want.indexOf(s === 'guitar' ? 'other' : s) < 0) return null;
         var url = '/api/v1/my-stems/' + encodeURIComponent(row.id) + '/download/' + s +
           '?bpm=' + BASE_BPM + '&token=' + encodeURIComponent(token);
         var res = await fetch(url);
@@ -1530,12 +1546,43 @@
   drop.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !busy) { e.preventDefault(); fileIn.click(); } });
   ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); if (!busy) drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
-  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !busy) startSplit(f); });
-  fileIn.addEventListener('change', function () { var f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f && !busy) startSplit(f); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !busy) askStems(f); });
+  fileIn.addEventListener('change', function () { var f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f && !busy) askStems(f); });
 
-  async function startSplit(file) {
+  /* pop-up after a song is dropped: which stems do you want? */
+  var pickBox = $('#pickBox'), pickBtns = Array.prototype.slice.call(pickBox.querySelectorAll('[data-pick]')), pickFile = null, picked = [];
+  function showPicks() {
+    var all = picked.length === STEMS.length;
+    pickBtns.forEach(function (b) { var on = b.dataset.pick === 'all' ? all : !all && picked.indexOf(b.dataset.pick) >= 0; b.classList.toggle('go', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('#pickGo').disabled = !picked.length;
+  }
+  function askStems(file) {
     if (!token) { setStatus('Log in first to split a song.'); openAuth(); return; }
     if (!/\.(mp3|wav)$/i.test(file.name) && !/audio\//.test(file.type || '')) { setStatus('Please choose an MP3 or WAV file.'); return; }
+    pickFile = file; picked = STEMS.slice(); $('#pickName').textContent = file.name; showPicks(); pickBox.hidden = false;
+    var r = drop.getBoundingClientRect();
+    pickBox.style.left = Math.max(8, Math.min(innerWidth - pickBox.offsetWidth - 8, r.left + (r.width - pickBox.offsetWidth) / 2)) + 'px';
+    pickBox.style.top = Math.max(8, Math.min(innerHeight - pickBox.offsetHeight - 8, r.top)) + 'px';
+    pickBtns[0].focus({ preventScroll: true });
+  }
+  function closePick() { pickBox.hidden = true; pickFile = null; }
+  pickBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.pick, i = picked.indexOf(k);
+      if (k === 'all') picked = STEMS.slice();
+      else if (picked.length === STEMS.length) picked = [k];   // from "all", one tap means just this one
+      else if (i >= 0) picked.splice(i, 1);
+      else picked.push(k);
+      showPicks();
+    });
+  });
+  $('#pickX').addEventListener('click', closePick);
+  $('#pickGo').addEventListener('click', function () { var f = pickFile, want = STEMS.filter(function (s) { return picked.indexOf(s) >= 0; }); closePick(); if (f && !busy) startSplit(f, want); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pickBox.hidden) closePick(); });
+
+  async function startSplit(file, want) {
+    var FULL = { vocals: 'vocals', drums: 'drums', bass: 'bass', other: 'instruments' };
+    var names = want.length === STEMS.length ? 'all 4 stems' : want.map(function (s) { return FULL[s]; }).join(', ').replace(/, ([^,]*)$/, ' and $1');
     busy = true; var t0 = Date.now(), timer = null, ok = false;
     try {
       setDrop('STEP 1 OF 3: UPLOADING <span>' + file.name.replace(/[<>&]/g, '') + '</span>', true);
@@ -1547,7 +1594,7 @@
       var split0 = Date.now();
       timer = setInterval(function () {
         var s = Math.floor((Date.now() - split0) / 1000);
-        setDrop('STEP 2 OF 3: SPLITTING INTO 4 STEMS <span>' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' elapsed. Usually a few minutes. You can keep mixing.</span>', true);
+        setDrop('STEP 2 OF 3: SPLITTING THE SONG <span>' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' elapsed. Usually a few minutes. You can keep mixing.</span>', true);
       }, 1000);
       var data;
       for (;;) {
@@ -1563,15 +1610,16 @@
       await loadLibrary();
       var row = rows.filter(function (r) { return r.id === kick.stem_id; })[0] || { id: kick.stem_id, track_name: data.track_name || file.name };
       var target = !A.duration ? A : !B.duration ? B : (A.playing && !B.playing ? B : (B.playing && !A.playing ? A : B));
-      await target.load(row);
-      setStatus(row.track_name + ' is split, saved to your library and on deck ' + target.side + '.');
+      await target.load(row, want);
+      if (!target.duration) throw new Error('The split finished but would not load. Try again.');
+      setStatus(row.track_name + ' is split. On deck ' + target.side + ': ' + names + '. Press SAVE under a stem to keep it.');
       ok = true; statusEl.classList.add('ok');
     } catch (e) {
       setStatus(e.message || 'Something went wrong.');
     } finally {
       if (timer) clearInterval(timer);
       busy = false;
-      if (ok) { setDrop('DONE <span>4 stems ready and loaded</span>', false); drop.classList.add('done'); setTimeout(function () { if (!busy) setDrop(IDLE_MSG, false); }, 6000); }
+      if (ok) { setDrop('DONE <span>' + names + ' loaded</span>', false); drop.classList.add('done'); setTimeout(function () { if (!busy) setDrop(IDLE_MSG, false); }, 6000); }
       else setDrop(IDLE_MSG, false);
     }
   }
