@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 
@@ -58,11 +59,14 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=400, detail="Webhook signature verification failed.")
 
+    # Signature is good. Read the event as plain JSON: newer Stripe library
+    # objects are not dicts, so .get() on them fails.
+    event = json.loads(payload)
     event_type = event["type"]
     data = event["data"]["object"]
 
     if event_type == "checkout.session.completed":
-        user_id = data.get("metadata", {}).get("user_id")
+        user_id = (data.get("metadata") or {}).get("user_id")
         customer_id = data.get("customer")
         if user_id:
             user = db.query(User).filter(User.id == int(user_id)).first()
