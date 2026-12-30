@@ -139,7 +139,12 @@ MORE_GUIDES = [
 <p>To get these stems, upload the song and let it separate. Our guide to <a href="/guides/how-to-remove-vocals-from-a-song">removing vocals from a song</a> walks through the basics.</p>
 
 <h2>Step 3: Trim it to length</h2>
-<p>Once you have the mix you like, export it and trim it in any audio editor. Some points to keep in mind:</p>
+<p>There are two ways to get the sound out of Stemline 101:</p>
+<ul>
+  <li><strong>One stem:</strong> press SAVE under it, click its name in the Library, and press DOWNLOAD. This works on a free account, and the stem comes out at the song's own speed.</li>
+  <li><strong>The whole mix:</strong> press DOWNLOAD MIX AS ONE MP3 (Premium). It keeps your mutes, faders, and tempo. Songs are matched to 120 BPM when they load, so turn on KEY LOCK and move the TEMPO slider first if you want the original speed.</li>
+</ul>
+<p>Then trim the file in any audio editor. Some points to keep in mind:</p>
 <ul>
   <li>iPhone ringtones are limited to 40 seconds. Android phones are more flexible, but 20 to 30 seconds is plenty for any phone.</li>
   <li>Cut at a natural boundary, such as the end of a phrase, so the loop does not sound chopped.</li>
@@ -152,6 +157,9 @@ MORE_GUIDES = [
   <li><strong>iPhone:</strong> ringtones use the .m4r format. You can convert and add the file with the Music app or Finder, or create one in GarageBand, then choose it under Settings, Sounds &amp; Haptics, Ringtone.</li>
   <li><strong>Android:</strong> most phones accept MP3 files. Copy the file into your phone's Ringtones folder, then choose it under Settings, Sound, Phone ringtone.</li>
 </ul>
+
+<h2>Make a text or alarm sound</h2>
+<p>A text alert only needs a second or two, and you can cut one right on the decks. Pause the deck, drag across a wave to highlight a drum hit or a single word, then right-click it, name it, and save it. It goes in the SAMPLES folder, and with Premium you can download it from there. The steps are on the <a href="/how-to-sample">How to sample</a> page.</p>
 
 <h2>Tips for a ringtone you will not get sick of</h2>
 <ul>
