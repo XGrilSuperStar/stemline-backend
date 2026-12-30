@@ -128,6 +128,9 @@ FAQ_HTML = """
 <h2>Is Stemline101 free?</h2>
 <p>Stemline101 is free to use, with ads and up to 5 song splits per month. If you want more, Premium removes ads and unlocks unlimited splits for $5.99/month or $39.99/year.</p>
 
+<h2>How do I cancel Premium?</h2>
+<p>Log in and go to Pricing, click See or cancel your plan, then Cancel Premium. You won't be charged again, and you keep Premium until the time you already paid for runs out.</p>
+
 <h2>Can I use the stems I download?</h2>
 <p>Yes, once you've split a track you own the rights to, the stems are yours to use in your own projects, mixes, and sets. You're responsible for having the rights to any audio you upload — see our <a href="/terms">Terms of Service</a> for details.</p>
 

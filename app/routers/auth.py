@@ -62,6 +62,7 @@ def get_me(token: str = None, db: Session = Depends(get_db)):
         "email": user.email,
         "is_premium": premium,
         "is_admin": is_admin_user(db, user.id),
+        "has_subscription": bool(user.is_premium and user.stripe_customer_id),
         "show_ads": not premium,
         "splits_used_this_period": splits_used,
         "splits_limit": None if premium else FREE_SPLITS_PER_PERIOD,

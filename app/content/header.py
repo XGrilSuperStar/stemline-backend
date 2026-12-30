@@ -68,6 +68,7 @@ _HEADER = r"""<header class="site-nav">
     if (!d) return;
     var tier = document.getElementById('authTier');
     tier.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS'; tier.style.display = '';
+    if (d.has_subscription) { tier.innerHTML = '<a href="/#plan" title="Your plan">PREMIUM</a>'; }
     if (d.is_admin) {
       var a = document.createElement('a'); a.id = 'navAdmin'; a.href = '/admin/users'; a.textContent = 'Admin'; a.style.color = '#3CFDE0';
       btn.parentNode.insertBefore(a, btn);

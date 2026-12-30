@@ -555,6 +555,7 @@
       <button type="button" data-plan="annual">Go Premium</button>
     </div>
   </div>
+  <div class="sub" id="cancelNote" style="margin:0.9rem 0 0">Cancel Premium any time. Once you have it, you can cancel right here.</div>
   <div id="priceErr"></div>
 </section>
 
@@ -1669,9 +1670,22 @@
 #authBox button.go{width:100%;margin-top:.6rem;padding:.65rem;border:0;border-radius:6px;background:#E7A33E;color:#111;font-weight:700;cursor:pointer}
 #authBox .alt{margin-top:.8rem;font-size:.8rem;display:flex;justify-content:space-between;gap:1rem}
 #authBox .alt a{color:#E7A33E;cursor:pointer}
+#planBack{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9999}
+#planBack.on{display:flex}
+#planBox{background:#1d1d21;color:#e8eaee;border:1px solid #3a3d44;border-radius:12px;padding:1.4rem;width:min(92vw,360px);font:400 .95rem/1.5 Inter,sans-serif}
+#planBox h2{margin:0 0 .6rem;font:800 1.5rem 'Big Shoulders Stencil',sans-serif;letter-spacing:.04em}
+#planBox p{margin:0 0 1rem}
+#planBox button{width:100%;margin-top:.5rem;padding:.65rem;border:1px solid #555;border-radius:6px;background:none;color:#e8eaee;font:600 .9rem Inter,sans-serif;cursor:pointer}
+#planBox button.go{border:0;background:#E7A33E;color:#111}
 #authMsg{min-height:1.2em;margin-top:.5rem;font-size:.8rem;color:#ff7a6b}
 #authX{float:right;background:none;border:0;color:#aaa;font-size:1.3rem;cursor:pointer}
 </style>
+<div id="planBack"><div id="planBox" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+  <h2 id="planTitle">YOUR PLAN</h2>
+  <p id="planMsg" aria-live="polite"></p>
+  <button type="button" class="go" id="planKeep">Close</button>
+  <button type="button" id="planCancel" hidden>Cancel Premium</button>
+</div></div>
 <div id="authBack"><form id="authBox" autocomplete="on">
   <button type="button" id="authX" aria-label="Close">&times;</button>
   <h2 id="authTitle">LOG IN</h2>
@@ -1710,6 +1724,39 @@
   function close() { back.classList.remove('on'); }
   if (location.pathname === '/reset-password' && new URLSearchParams(location.search).get('token')) { setTimeout(function () { openAuth('reset'); }, 0); }
   if (location.hash === '#login') setTimeout(function () { if (!hasToken()) openAuth('login'); }, 0);   // Log in link on the other pages
+  /* ---------- your plan: see it and cancel it ---------- */
+  var pBack = document.getElementById('planBack'), pMsg = document.getElementById('planMsg'), pKeep = document.getElementById('planKeep'), pCan = document.getElementById('planCancel'), sure = false;
+  function planUrl(p) { return '/api/v1/payments/' + p + '?token=' + encodeURIComponent(localStorage.getItem(KEY)); }
+  function showPlan(d) {
+    var day = d.ends_at ? new Date(d.ends_at * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    sure = false; pKeep.textContent = 'Close'; pCan.textContent = 'Cancel Premium'; pCan.disabled = false;
+    pCan.hidden = !d.active || d.cancelled;
+    pMsg.textContent = !d.active ? 'No active subscription found. You are not being charged.' :
+      d.cancelled ? 'Premium is cancelled. You will not be charged again.' + (day ? ' You keep Premium until ' + day + '.' : '') :
+      (d.plan === 'monthly' ? 'Premium Monthly, $5.99 a month.' : 'Premium Annual, $39.99 a year.') + (day ? ' Next charge: ' + day + '.' : '');
+    pMsg.dataset.day = day;
+  }
+  async function planCall(path, opt) {
+    var r = await fetch(planUrl(path), opt), d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.detail || 'Something went wrong. Try again.');
+    showPlan(d);
+  }
+  function openPlan() {
+    pBack.classList.add('on'); pCan.hidden = true; pKeep.textContent = 'Close'; pMsg.textContent = 'Loading your plan...'; pKeep.focus();
+    planCall('subscription').catch(function (e) { pMsg.textContent = e.message; });
+  }
+  function closePlan() { pBack.classList.remove('on'); if (location.hash === '#plan') history.replaceState(null, '', location.pathname); }
+  pKeep.addEventListener('click', closePlan);
+  pBack.addEventListener('click', function (e) { if (e.target === pBack) closePlan(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pBack.classList.contains('on')) closePlan(); });
+  pCan.addEventListener('click', function () {
+    if (!sure) {
+      sure = true; pKeep.textContent = 'Keep Premium'; pCan.textContent = 'Yes, cancel it';
+      pMsg.textContent = 'Cancel Premium? You will not be charged again' + (pMsg.dataset.day ? ', and you keep Premium until ' + pMsg.dataset.day + '.' : '.'); return;
+    }
+    pCan.disabled = true; pCan.textContent = 'Cancelling...';
+    planCall('cancel', { method: 'POST' }).catch(function (e) { pMsg.textContent = e.message; pCan.disabled = false; pCan.textContent = 'Yes, cancel it'; });
+  });
   function hasToken() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
   if (hasToken()) {
     btn.textContent = 'Log out';
@@ -1725,6 +1772,14 @@
         if (d.show_ads === false) { var ad = document.getElementById('adSlot'); if (ad) ad.style.display = 'none'; }
         t.textContent = d.is_premium ? 'PREMIUM' : 'FREE \u00b7 ' + d.splits_used_this_period + '/' + d.splits_limit + ' SPLITS';
         t.style.display = '';
+        if (d.has_subscription) {   // paying customers only: PREMIUM opens their plan
+          t.innerHTML = '<a href="#plan" title="Your plan">PREMIUM</a>';
+          t.firstChild.addEventListener('click', function (ev) { ev.preventDefault(); openPlan(); });
+          var cn = document.getElementById('cancelNote');
+          cn.innerHTML = 'You have Premium. <a href="#plan" style="color:#E7A33E">See or cancel your plan</a>';
+          cn.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); openPlan(); });
+          if (location.hash === '#plan') openPlan();
+        }
         var n = document.getElementById('dropNote');
         if (n) n.textContent = d.is_premium ? 'Premium: unlimited splits. Splitting takes a few minutes.' : 'Free plan: ' + d.splits_used_this_period + ' of ' + d.splits_limit + ' splits used this month. Splitting takes a few minutes.';
       }).catch(function () {});
