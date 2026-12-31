@@ -1,66 +1,16 @@
-import logging
 import os
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 
 from app.content.header import page_file, with_menu
 from app.content.legal import PRIVACY_HTML, TERMS_HTML
 from app.content.site import ABOUT_HTML, CONTACT_EMAIL, CONTACT_HTML, FAQ_HTML
 from app.core.config import NOTATION_ENABLED
-from app.core.paths import BASE_DIR
 from guides_more import SLUGS as MORE_GUIDE_SLUGS
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-
-# ─── LANDING PAGE (with admin-only shortcut button) ─────────────────────
-LANDING_PAGE_FILE = os.path.join(str(BASE_DIR), "stemline101_landing_page.html")
-
-# Added to the landing page when it is served. It asks the API whether the
-# logged-in account is the admin, and only then adds a "Reviews admin"
-# button to the top nav. Everyone else sees nothing different.
-ADMIN_SHORTCUT_SNIPPET = r"""
-<script>
-(function () {
-  try {
-    var t = localStorage.getItem('soundlounge101_token');
-    if (!t) return;
-    fetch('/api/v1/me?token=' + encodeURIComponent(t))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d || !d.is_admin) return;
-        var group = document.getElementById('navAccountGroup');
-        if (!group || document.getElementById('navAdminReviewsBtn')) return;
-        var a = document.createElement('a');
-        a.id = 'navAdminReviewsBtn';
-        a.href = '/admin/reviews';
-        a.className = 'nav-cta';
-        a.textContent = 'Review queue';
-        a.style.cssText = 'text-decoration:none;background:#2A4E4B;';
-        group.insertBefore(a, group.firstChild);
-      })
-      .catch(function () {});
-  } catch (e) {}
-})();
-</script>
-"""
-
-def serve_landing_page():
-    try:
-        with open(LANDING_PAGE_FILE, "r", encoding="utf-8") as f:
-            html = f.read()
-    except Exception as e:
-        logger.error(f"Could not read landing page for injection, serving as-is: {e}")
-        return FileResponse("stemline101_landing_page.html", media_type="text/html")
-    idx = html.rfind("</body>")
-    if idx == -1:
-        html = html + ADMIN_SHORTCUT_SNIPPET
-    else:
-        html = html[:idx] + ADMIN_SHORTCUT_SNIPPET + html[idx:]
-    return HTMLResponse(content=html)
 
 @router.get("/")
 def root():
@@ -68,7 +18,8 @@ def root():
 
 @router.get("/mixer")
 def mixer_home():
-    return serve_landing_page()
+    # The old mixer page is gone; old links go to the decks.
+    return RedirectResponse("/", status_code=302)
 
 @router.get("/reset-password")
 def reset_password_page():
