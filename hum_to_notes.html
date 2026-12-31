@@ -385,7 +385,6 @@
   function xt(x, g) { return Math.max(0, Math.min(endT, (x - keysW) / g.pw * endT)); }
   function py(p, g) { return pad + (hi - p) * g.rh; }
   function yp(y, g) { return Math.max(lo, Math.min(hi, hi - Math.floor((y - pad) / g.rh))); }
-  function pitchName(p) { return ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][p % 12] + (Math.floor(p / 12) - 1); }
 
   function setupRoll(raw, bpm) {
     notesArr = (raw || []).map(function (n) { return { p: n[0], s: n[1], e: n[2] }; });

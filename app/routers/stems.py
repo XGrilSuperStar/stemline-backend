@@ -60,7 +60,8 @@ def split_stem(file: UploadFile = File(...), token: str = None, stems: str = For
     request_id = uuid.uuid4().hex
     upload_dir = os.path.join("/tmp/stemline_uploads", request_id)
     os.makedirs(upload_dir, exist_ok=True)
-    file_path = os.path.join(upload_dir, file.filename)
+    # basename: a file name must never be able to point outside this folder
+    file_path = os.path.join(upload_dir, os.path.basename(file.filename))
 
     logger.info(f"Saving uploaded file to: {file_path}")
     with open(file_path, "wb") as f:

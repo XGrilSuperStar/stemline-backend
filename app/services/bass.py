@@ -1,10 +1,8 @@
-import io
 import logging
 import os
 import shutil
 import subprocess
 import time
-import zipfile
 
 import requests
 
@@ -13,29 +11,6 @@ from app.services.modal_client import MODAL_SEPARATE_SECRET, MODAL_SEPARATE_URL,
 
 logger = logging.getLogger(__name__)
 
-
-def _bass_cleanup_job(request_id: str, zip_path: str, bass_path: str, arcname: str):
-    """Background bass cleaner: run the capped loop on the copied bass stem,
-    and if it improved, swap it into the saved zip in R2. Never raises."""
-    try:
-        import bass_cleaner
-        summary = bass_cleaner.run_loop(bass_path)
-        logger.info(f"[job {request_id}] Bass cleaner (background): {summary}")
-        if summary.get("improved"):
-            src = zipfile.ZipFile(io.BytesIO(r2_download_bytes(zip_path)))
-            out = io.BytesIO()
-            with zipfile.ZipFile(out, "w") as zf:
-                for item in src.infolist():
-                    if item.filename == arcname:
-                        zf.write(bass_path, arcname)
-                    else:
-                        zf.writestr(item, src.read(item.filename))
-            r2_upload_bytes(zip_path, out.getvalue())
-            logger.info(f"[job {request_id}] Cleaned bass swapped into {zip_path}")
-    except Exception as e:
-        logger.warning(f"[job {request_id}] Background bass cleaner failed: {e}")
-    finally:
-        shutil.rmtree(os.path.dirname(bass_path), ignore_errors=True)
 
 # Second-engine bass test (BASS_ENGINE2=on, default off). Runs only AFTER a
 # user saves a bass stem to their library; splits are untouched. Sends the

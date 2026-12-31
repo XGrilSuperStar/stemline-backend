@@ -224,7 +224,6 @@
   .sampbox button { flex: 1; min-height: 38px; border: 1px solid #1e7f72; border-radius: 6px; background: #0a1a18; color: var(--cyan); font: 800 0.7rem 'JetBrains Mono', monospace; cursor: pointer; }
   .sampbox button:hover, .sampbox button.go { background: #1e7f72; color: #fff; }
   .sampbox p { margin: 8px 0 0; color: #ff9d8f; font: 500 0.78rem 'Inter', sans-serif; } .sampbox p:empty { display: none; }
-  .row .ctag { font: 800 0.55rem 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid; border-radius: 4px; padding: 0.1rem 0.3rem; flex-shrink: 0; }
   .row button.ib { padding: 0.3rem 0.4rem; min-width: 1.5rem; line-height: 1; font-size: 0.7rem; }
   .row button.ld { padding: 0.3rem 0.5rem; font-size: 0.62rem; }
   .row button.ld.wait { background: #1e7f72; color: #fff; cursor: wait; animation: ldpulse 1s ease-in-out infinite alternate; }
@@ -608,7 +607,6 @@
   var STEMS = ['vocals', 'drums', 'bass', 'other'];
   var SOURCES = ['vocals', 'drums', 'bass', 'other', 'guitar'];   // guitar only exists in older 6-stem splits; it rides the instruments fader
   var LABEL = { vocals: 'VOCALS', drums: 'DRUMS', bass: 'BASS', other: 'INSTR.' };
-  var COLOR = { vocals: '#ff5540', drums: '#ffa022', bass: '#2fe08a', other: '#3ab6ff' };
   var token = null;
   try { token = localStorage.getItem('soundlounge101_token'); } catch (e) {}
 
@@ -1432,7 +1430,6 @@
   var openFolder = null;   // one folder open at a time
   function isSample(r) { return (r.instrument || '').indexOf('sample_') === 0; }
   function folderOf(r) { if (isSample(r)) return 'sample'; return (r.instrument === 'vocals' || r.instrument === 'drums' || r.instrument === 'bass') ? r.instrument : 'other'; }
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function ib(html, title, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.title = title; b.className = 'ib' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; }
   var prevSrc = null;
   var prevId = null, prevIcon = '', prevRun = 0;   // one preview at a time, a newer tap wins

@@ -2,7 +2,6 @@ import base64
 import io
 import json
 import logging
-import os
 import threading
 import zipfile
 from datetime import datetime
